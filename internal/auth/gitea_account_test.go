@@ -24,8 +24,8 @@ func TestSelfHostedGiteaDoesNotClaimExistingAccount(t *testing.T) {
 	require.NoError(t, err)
 	oldIdentity, err := auth.RegisterSocialUser(app.Dao(), legacy)
 	require.NoError(t, err)
-	require.Equal(t, existing.ID, oldIdentity.UserID)
-	previousID := existing.ID
+	require.NotEqual(t, existing.ID, oldIdentity.UserID)
+	previousID := oldIdentity.UserID
 	for _, site := range []string{"https://git.example/a", "https://git.example/b"} {
 		conf.Auth.Gitea.SiteURL = site
 		user, err := auth.GetSocialUser(profile, &conf.Auth)

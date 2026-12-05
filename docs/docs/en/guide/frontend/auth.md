@@ -53,7 +53,9 @@ After enabling email and password login, users can still skip email verification
 
 ## Account Merging Tool
 
-If multiple accounts with different usernames but the same email are detected after logging in, an account merging tool will pop up. Users can choose to keep one username, and all comments and data associated with that email will be merged into the retained account. The original accounts will be deleted, and the displayed username on comments will change to the retained username.
+If unclaimed guest profiles with the same email are detected after logging in, the account merging tool will pop up. Regular users (when email login is enabled) can enter an email verification code to merge those guest comments, notifications, and votes into the currently signed-in account; if the email belongs to an administrator, only the signed-in administrator can merge them by entering their current password (without requiring email login to be enabled).
+
+After merging, the claimed guest profiles will be deleted and the displayed username on their comments will change to the signed-in account's username. Accounts with a password, a linked social login, or verified comments stay separate.
 
 ![Account Merging Tool](/images/auth/merge_accounts.png)
 

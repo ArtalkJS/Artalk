@@ -1,23 +1,26 @@
 package handler
 
 import (
-	"fmt"
+	"errors"
+	"slices"
 	"strconv"
-	"strings"
+	"time"
 
 	"github.com/artalkjs/artalk/v2/internal/core"
 	"github.com/artalkjs/artalk/v2/internal/dao"
 	"github.com/artalkjs/artalk/v2/internal/entity"
+	"github.com/artalkjs/artalk/v2/internal/i18n"
+	"github.com/artalkjs/artalk/v2/internal/limiter"
 	"github.com/artalkjs/artalk/v2/internal/log"
-	"github.com/artalkjs/artalk/v2/internal/sync"
 	"github.com/artalkjs/artalk/v2/server/common"
 	"github.com/gofiber/fiber/v2"
-	"github.com/samber/lo"
 	"gorm.io/gorm"
 )
 
 type RequestAuthDataMergeApply struct {
-	UserName string `json:"user_name" validate:"required"`
+	UserName string `json:"user_name" validate:"required"`                    // The signed-in user's name
+	Code     string `json:"code,omitempty" query:"-" validate:"optional"`     // Email verification code for regular users
+	Password string `json:"password,omitempty" query:"-" validate:"optional"` // Current password for administrators
 }
 
 type ResponseAuthDataMergeApply struct {
@@ -25,160 +28,115 @@ type ResponseAuthDataMergeApply struct {
 	UpdatedNotify  int64  `json:"update_notifies_count"`
 	UpdatedVote    int64  `json:"update_votes_count"`
 	DeletedUser    int64  `json:"deleted_user_count"`
-	UserToken      string `json:"user_token"` // Empty if login user is target user no need to re-login
+	UserToken      string `json:"user_token"` // The current session token
 }
 
 // @Id           ApplyDataMerge
 // @Summary      Apply data merge
-// @Description  This function is to solve the problem of multiple users with the same email address, should be called after user login and then check, and perform data merge.
+// @Description  Move guest activity to the signed-in account after verifying its email code or, for an administrator, its password.
 // @Tags         Auth
 // @Security     ApiKeyAuth
 // @Param        data  body  RequestAuthDataMergeApply  true  "The data"
 // @Success      200  {object}  ResponseAuthDataMergeApply
 // @Failure      400  {object}  Map{msg=string}
+// @Failure      403  {object}  Map{msg=string}
+// @Failure      429  {object}  Map{msg=string}
 // @Failure      500  {object}  Map{msg=string}
 // @Accept       json
 // @Produce      json
 // @Router       /auth/merge  [post]
 func AuthMergeApply(app *core.App, router fiber.Router) {
-	mutexMap := sync.NewKeyMutex[uint]()
-
+	passwordAttempts := limiter.NewRateLimiter(5, 100, time.Minute)
 	router.Post("/auth/merge", common.LoginGuard(app, func(c *fiber.Ctx, user entity.User) error {
-		// Mutex for each user to avoid concurrent merge operation
-		mutex := mutexMap.GetLock(user.ID)
-		mutex.Lock()
-		defer mutex.Unlock()
-
-		if user.Email == "" {
-			return common.RespError(c, 500, "User email is empty")
-		}
-
 		var p RequestAuthDataMergeApply
-		if isOK, resp := common.ParamsDecode(c, &p); !isOK {
+		if ok, resp := common.ParamsDecode(c, &p); !ok {
+			return resp
+		}
+		if !canClaimGuestData(app, user) || p.UserName != user.Name {
+			return common.RespError(c, 403, "Cannot merge these profiles")
+		}
+		if user.IsAdmin {
+			if p.Password == "" {
+				return common.RespError(c, 403, i18n.T("Admin access required"))
+			}
+			if !passwordAttempts.Allow(strconv.FormatUint(uint64(user.ID), 10)) {
+				return common.RespError(c, 429, "Too many password attempts")
+			}
+			if !user.CheckPassword(p.Password) {
+				return common.RespError(c, 403, i18n.T("Password is incorrect"))
+			}
+		} else if ok, resp := CheckEmailVerifyCode(app, c, user.Email, p.Code); !ok {
 			return resp
 		}
 
-		// Get all users with same email
-		sameEmailUsers := app.Dao().FindUsersByEmail(user.Email)
-		if len(sameEmailUsers) == 0 {
-			return common.RespError(c, 500, "No user with same email")
-		}
-
-		targetUser, err := app.Dao().FindCreateUser(p.UserName, user.Email, user.Link)
-		if err != nil {
-			return common.RespError(c, 500, "Failed to create user")
-		}
-
-		// Check target if admin and recover
-		isAdmin := false
-		for _, u := range sameEmailUsers {
-			if u.IsAdmin {
-				isAdmin = true
-				break
-			}
-		}
-		if targetUser.IsAdmin != isAdmin {
-			targetUser.IsAdmin = isAdmin
-			app.Dao().UpdateUser(&targetUser)
-		}
-
-		resp := ResponseAuthDataMergeApply{}
-		otherUsers := lo.Filter(sameEmailUsers, func(u entity.User, _ int) bool {
-			return u.ID != targetUser.ID
-		})
-
-		// Functions for log
-		getMergeLogSummary := func() string {
-			getUserInfo := func(u entity.User) string {
-				return fmt.Sprintf("[%d, %s, %s]", u.ID, strconv.Quote(u.Name), strconv.Quote(u.Email))
-			}
-			getUsersInfo := func(otherUsers []entity.User) string {
-				return strings.Join(lo.Map(otherUsers, func(u entity.User, _ int) string { return getUserInfo(u) }), ", ")
-			}
-			return " | " + getUsersInfo(otherUsers) + " -> " + getUserInfo(targetUser)
-		}
-
-		var affectedComments []entity.Comment
+		result := ResponseAuthDataMergeApply{UserToken: common.GetTokenByReq(c)}
+		var guests []entity.User
+		var comments []entity.Comment
 		hasCache := false
 		app.Dao().CacheAction(func(*dao.DaoCache) { hasCache = true })
-
-		// Begin a transaction to Merge all user data to target user
-		if err := app.Dao().DB().Transaction(func(tx *gorm.DB) error {
-			// Merge all user data to target user
-			// @note Search code files under `./internal/entity` keyword 'UserID` to find all related tables
-			for _, u := range otherUsers {
-				// comments
-				if hasCache {
-					var comments []entity.Comment
-					if err := tx.Select("id", "rid").Where("user_id = ?", u.ID).Find(&comments).Error; err != nil {
-						return err
-					}
-					affectedComments = append(affectedComments, comments...)
-				}
-				if tx := tx.Model(&entity.Comment{}).
-					Where("user_id = ?", u.ID).Update("user_id", targetUser.ID); tx.Error != nil {
-					return tx.Error // if error the whole transaction will be rollback
-				} else {
-					resp.UpdatedComment += tx.RowsAffected
-				}
-
-				// notifies
-				if tx := tx.Model(&entity.Notify{}).
-					Where("user_id = ?", u.ID).Update("user_id", targetUser.ID); tx.Error != nil {
-					return tx.Error
-				} else {
-					resp.UpdatedNotify += tx.RowsAffected
-				}
-
-				// votes
-				if tx := tx.Model(&entity.Vote{}).
-					Where("user_id = ?", u.ID).Update("user_id", targetUser.ID); tx.Error != nil {
-					return tx.Error
-				} else {
-					resp.UpdatedVote += tx.RowsAffected
-				}
-
-				// auth_identities
-				if tx := tx.Model(&entity.AuthIdentity{}).
-					Where("user_id = ?", u.ID).Update("user_id", targetUser.ID); tx.Error != nil {
-					return tx.Error
-				}
+		err := app.Dao().DB().Transaction(func(tx *gorm.DB) error {
+			var err error
+			guests, err = dao.FindGuestsForMerge(tx, user)
+			if err != nil {
+				return err
+			}
+			if len(guests) == 0 {
+				return fiber.ErrForbidden
 			}
 
+			guestIDs := make([]uint, len(guests))
+			for i, g := range guests {
+				guestIDs[i] = g.ID
+			}
+
+			// Batch large groups within the drivers' parameter limits.
+			for ids := range slices.Chunk(guestIDs, 500) {
+				if hasCache {
+					var affected []entity.Comment
+					if err := tx.Select("id", "rid").Where("user_id IN ?", ids).Find(&affected).Error; err != nil {
+						return err
+					}
+					comments = append(comments, affected...)
+				}
+				for _, move := range []struct {
+					model any
+					count *int64
+				}{
+					{&entity.Comment{}, &result.UpdatedComment},
+					{&entity.Notify{}, &result.UpdatedNotify},
+					{&entity.Vote{}, &result.UpdatedVote},
+				} {
+					r := tx.Model(move.model).Where("user_id IN ?", ids).Update("user_id", user.ID)
+					if r.Error != nil {
+						return r.Error
+					}
+					*move.count += r.RowsAffected
+				}
+				r := tx.Unscoped().Where("id IN ?", ids).Delete(&entity.User{})
+				if r.Error != nil {
+					return r.Error
+				}
+				result.DeletedUser += r.RowsAffected
+			}
 			return nil
-		}); err != nil {
-			log.Error("Failed to merge user data: ", err.Error(), getMergeLogSummary())
+		})
+		if errors.Is(err, fiber.ErrForbidden) {
+			return common.RespError(c, 403, "Cannot merge these profiles")
+		}
+		if err != nil {
+			log.Error("Failed to merge guest profiles: ", err)
 			return common.RespError(c, 500, "Failed to merge data")
 		}
 		app.Dao().CacheAction(func(cache *dao.DaoCache) {
-			for i := range affectedComments {
-				cache.CommentCacheDel(&affectedComments[i])
+			cache.UserCacheDel(&user)
+			for i := range guests {
+				cache.UserCacheDel(&guests[i])
+			}
+			for i := range comments {
+				cache.CommentCacheDel(&comments[i])
 			}
 		})
-
-		// Delete other users except target user
-		for _, u := range otherUsers {
-			if err := app.Dao().DelUser(&u); err != nil {
-				log.Error("Failed to delete other user [id=", u.ID, "]: ", err.Error(), getMergeLogSummary())
-			} else {
-				resp.DeletedUser++
-			}
-		}
-
-		// Re-login
-		jwtToken, err := common.LoginGetUserToken(targetUser, app.Conf().AppKey, app.Conf().LoginTimeout)
-		if err != nil {
-			return common.RespError(c, 500, "Failed to re-login")
-		}
-		resp.UserToken = jwtToken
-
-		// Log
-		log.Info("User data merged successfully", getMergeLogSummary(), " | ",
-			"Updated Comments: ", resp.UpdatedComment, " | ",
-			"Updated Notifies: ", resp.UpdatedNotify, " | ",
-			"Updated Votes: ", resp.UpdatedVote, " | ",
-			"Deleted Users: ", resp.DeletedUser)
-
-		return common.RespData(c, resp)
+		log.Info("Merged ", result.DeletedUser, " guest profiles into user ", user.ID)
+		return common.RespData(c, result)
 	}))
 }

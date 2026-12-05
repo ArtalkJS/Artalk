@@ -8,6 +8,8 @@ import (
 	"github.com/artalkjs/artalk/v2/internal/cache"
 	"github.com/artalkjs/artalk/v2/internal/entity"
 	"golang.org/x/sync/singleflight"
+	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 func QueryDBWithCache[T any](dao *Dao, name string, queryDB func() (T, error)) (T, error) {
@@ -312,13 +314,54 @@ func (dao *Dao) FindAuthIdentityByToken(provider string, token string) entity.Au
 }
 
 func (dao *Dao) FindAuthIdentityByRemoteUID(provider string, remoteUID string) entity.AuthIdentity {
-	var identity entity.AuthIdentity
-	dao.DB().Where("provider = ? AND remote_uid = ?", provider, remoteUID).First(&identity)
-	return identity
+	var matches []entity.AuthIdentity
+	dao.DB().Where("provider = ? AND remote_uid = ?", provider, remoteUID).Order("id").Find(&matches)
+	// Provider subjects are case-sensitive, even on case-insensitive databases.
+	for _, m := range matches {
+		if m.Provider == provider && m.RemoteUID == remoteUID {
+			return m
+		}
+	}
+	return entity.AuthIdentity{}
 }
 
 func (dao *Dao) FindAuthIdentityByUserID(provider string, userID uint) entity.AuthIdentity {
 	var identity entity.AuthIdentity
 	dao.DB().Where("provider = ? AND user_id = ?", provider, userID).First(&identity)
 	return identity
+}
+
+// Only the authenticated caller can receive data. Recheck its role and, for
+// administrators, the password hash that was used for reauthentication.
+func FindGuestsForMerge(db *gorm.DB, user entity.User) ([]entity.User, error) {
+	linkedUsers := db.Model(&entity.AuthIdentity{}).Select("user_id").Where("user_id IS NOT NULL")
+	guest := db.Where("(password = '' OR password IS NULL) AND id NOT IN (?)", linkedUsers)
+	// A passwordless account may have signed in via email or SSO.
+	ownerID := clause.Column{Table: db.NamingStrategy.TableName("User"), Name: "id"}
+	signed := db.Model(&entity.Comment{}).Select("1").Where("user_id = ? AND is_verified = ?", ownerID, true)
+	guest = guest.Where("NOT EXISTS (?)", signed)
+
+	// Include the caller to recheck its credentials and admins to protect their mailbox.
+	query := db.Select("id", "name", "email", "is_admin", "password").
+		Where(db.Where("id = ? OR is_admin = ?", user.ID, true).Or(guest))
+	profiles, err := QueryUsersByEmail(query, user.Email)
+	if err != nil {
+		return nil, err
+	}
+	var guests []entity.User
+	foundCaller := false
+	for _, profile := range profiles {
+		if profile.IsAdmin && !user.IsAdmin {
+			return nil, nil
+		}
+		if profile.ID == user.ID {
+			foundCaller = profile.IsAdmin == user.IsAdmin && (!user.IsAdmin || profile.Password == user.Password)
+		} else if !profile.IsAdmin {
+			guests = append(guests, profile)
+		}
+	}
+	if !foundCaller {
+		return nil, nil
+	}
+	return guests, nil
 }

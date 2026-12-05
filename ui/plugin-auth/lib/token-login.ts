@@ -15,7 +15,7 @@ export const loginByApiRes = (ctx: AuthContext, { user, token }: ResponseLoginDa
 
 export const loginByToken = (ctx: AuthContext, token: string) => {
   ctx.getUser().update({ token })
-  ctx
+  return ctx
     .getApi()
     .user.getUser()
     .then((res) => {

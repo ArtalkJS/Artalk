@@ -312,6 +312,11 @@ export interface HandlerParamsVoteCreate {
 }
 
 export interface HandlerRequestAuthDataMergeApply {
+  /** Email verification code for regular users */
+  code?: string
+  /** Current password for administrators */
+  password?: string
+  /** The signed-in user's name */
   user_name: string
 }
 
@@ -350,7 +355,7 @@ export interface HandlerResponseAuthDataMergeApply {
   update_comments_count: number
   update_notifies_count: number
   update_votes_count: number
-  /** Empty if login user is target user no need to re-login */
+  /** The current session token */
   user_token: string
 }
 
@@ -949,7 +954,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
- * @description Get all users with same email, if there are more than one user with same email, need merge
+ * @description Check whether guest data can be claimed by the signed-in account.
  *
  * @tags Auth
  * @name CheckDataMerge
@@ -981,7 +986,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
- * @description This function is to solve the problem of multiple users with the same email address, should be called after user login and then check, and perform data merge.
+ * @description Move guest activity to the signed-in account after verifying its email code or, for an administrator, its password.
  *
  * @tags Auth
  * @name ApplyDataMerge
@@ -993,6 +998,14 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     msg?: string,
 
 })` Bad Request
+ * @response `403` `(HandlerMap & {
+    msg?: string,
+
+})` Forbidden
+ * @response `429` `(HandlerMap & {
+    msg?: string,
+
+})` Too Many Requests
  * @response `500` `(HandlerMap & {
     msg?: string,
 

@@ -53,9 +53,13 @@ After enabling email and password login, users can still skip email verification
 
 ## Account Merging Tool
 
-If multiple accounts with different usernames but the same email are detected after logging in, an account merging tool will pop up. Users can choose to keep one username, and all comments and data associated with that email will be merged into the retained account. The original accounts will be deleted, and the displayed username on comments will change to the retained username.
+If email login is enabled, you can verify your mailbox with a code to move guest comments, notifications, and votes to your signed-in account. Profiles with a password, a linked login, or verified comments stay separate.
 
-![Account Merging Tool](/images/auth/merge_accounts.png)
+If an administrator uses that email, only a signed-in administrator can claim guest data by entering their own password. This works even when email login is disabled.
+
+A new social login gets its own account. Artalk keeps the email supplied by the provider. For Steam and providers that omit the email, Artalk uses a placeholder based on the provider user ID. If the address is invalid, or the same name and email belong to an administrator or an account with a password or linked login, it assigns a temporary address ending in `.invalid`. If email login is enabled, you can verify an unused contact email in your profile. Email sign-in and password recovery require a verified address on a social account. For an older social account, sign in with the provider and use **Change password** to verify the address.
+
+Upgrading preserves existing social login links. If you suspect an account was compromised on an older version, review the social logins linked to administrator accounts.
 
 ## Multiple Login Methods
 

@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/artalkjs/artalk/v2/internal/entity"
 	"github.com/artalkjs/artalk/v2/server/handler"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -90,6 +91,9 @@ func TestAuthSSOExchangeAcceptsVerifiedEmail(t *testing.T) {
 	assert.NotEmpty(t, result.Token)
 	assert.Equal(t, "verified", result.User.Name)
 	assert.Equal(t, "verified@example.com", result.User.Email)
+	// An older social binding has no evidence that the provider verified its mailbox.
+	require.NoError(t, app.Dao().CreateAuthIdentity(&entity.AuthIdentity{Provider: "fixture", RemoteUID: "legacy", UserID: result.User.ID}))
+	flowRequest(t, fiberApp, "POST", "/sso/exchange", handler.ParamsAuthSSOExchange{Token: "verified-token"}, "", 409)
 }
 
 func TestSSOProviderFailuresAndNameFallbacks(t *testing.T) {

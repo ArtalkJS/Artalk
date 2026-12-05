@@ -92,6 +92,7 @@ func TestSocialLoginWithLocalProvider(t *testing.T) {
 			require.True(t, info.IsLogin)
 			require.NotNil(t, info.User)
 			require.False(t, info.User.IsAdmin)
+			require.Equal(t, "social@example.org", info.User.Email)
 			if userID == 0 {
 				userID = info.User.ID
 			}

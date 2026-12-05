@@ -2,6 +2,7 @@ package handler
 
 import (
 	"github.com/artalkjs/artalk/v2/internal/core"
+	"github.com/artalkjs/artalk/v2/internal/dao"
 	"github.com/artalkjs/artalk/v2/internal/entity"
 	"github.com/artalkjs/artalk/v2/internal/i18n"
 	"github.com/artalkjs/artalk/v2/internal/log"
@@ -47,7 +48,10 @@ func UserLogin(app *core.App, router fiber.Router) {
 			if !utils.ValidateEmail(p.Email) {
 				return common.RespError(c, 400, i18n.T("Invalid {{name}}", Map{"name": i18n.T("Email")}))
 			}
-			users := app.Dao().FindUsersByEmail(p.Email)
+			users, err := dao.QueryUsersByEmail(app.Dao().DB(), p.Email)
+			if err != nil {
+				return common.RespError(c, 500, "User lookup failed")
+			}
 			if len(users) == 1 {
 				// 仅有一个 email 匹配的用户
 				user = users[0]
@@ -65,7 +69,13 @@ func UserLogin(app *core.App, router fiber.Router) {
 			}
 		} else {
 			// Name + Email 的精准查询
-			user = app.Dao().FindUser(p.Name, p.Email) // name = ? AND email = ?
+			users, err := dao.QueryUsersByEmail(app.Dao().DB().Where("LOWER(name) = LOWER(?)", p.Name), p.Email)
+			if err != nil {
+				return common.RespError(c, 500, "User lookup failed")
+			}
+			if len(users) > 0 {
+				user = users[0]
+			}
 		}
 
 		if user.IsEmpty() {

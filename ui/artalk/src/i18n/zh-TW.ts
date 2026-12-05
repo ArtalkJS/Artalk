@@ -91,7 +91,7 @@ export default defineLocaleExternal('zh-TW', {
   nextStep: '下一步',
   skipVerify: '跳過驗證',
   logoutConfirm: '確定要登出嗎？',
-  accountMergeNotice: '您的電子郵件下有多個不同 ID 的帳戶。',
+  accountMergeNotice: '驗證電子郵件後，可將該信箱下的訪客留言、通知及投票併入目前的帳戶。',
   accountMergeSelectOne: '請選擇要將所有數據合併到其中的一個。',
   accountMergeConfirm: '所有數據將合併到 ID 為 {id} 的帳戶中。',
   dismiss: '忽略',

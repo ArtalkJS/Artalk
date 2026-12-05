@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/artalkjs/artalk/v2/internal/config"
@@ -9,11 +10,15 @@ import (
 
 type SocialUser struct {
 	goth.User
-	RemoteUID string
-	Link      string
+	RemoteUID          string
+	Link               string
+	emailIsPlaceholder bool
 }
 
 func GetSocialUser(u goth.User, conf *config.AuthConf) (SocialUser, error) {
+	if strings.TrimSpace(u.UserID) == "" {
+		return SocialUser{}, fmt.Errorf("missing social identity subject")
+	}
 	remoteUID := u.UserID
 	var err error
 	switch u.Provider {
@@ -34,24 +39,46 @@ func GetSocialUser(u goth.User, conf *config.AuthConf) (SocialUser, error) {
 		}
 	}
 
-	// Email patch
-	if u.Provider == "steam" {
-		// @see https://stackoverflow.com/questions/31571267/steam-get-users-email-address
-		u.Email = u.UserID + "@steam.com"
-	}
-	if u.Email == "" {
+	// Steam returns a message instead of an email address.
+	emailIsPlaceholder := u.Provider == "steam" || u.Email == ""
+	if emailIsPlaceholder {
 		u.Email = u.UserID + "@" + u.Provider + ".com"
 	}
-
-	// Name patch
-	if u.Name == "" && u.Email != "" {
-		// try extract name from email
-		u.Name = strings.Split(u.Email, "@")[0]
+	if u.Name == "" {
+		u.Name, _, _ = strings.Cut(u.Email, "@")
 	}
 
 	return SocialUser{
-		User:      u,
-		RemoteUID: remoteUID,
-		Link:      link,
+		User:               u,
+		RemoteUID:          remoteUID,
+		Link:               link,
+		emailIsPlaceholder: emailIsPlaceholder,
 	}, nil
+}
+
+// Trust a mailbox claim only when the provider attests to that same address.
+func providerVerifiedEmail(u SocialUser) bool {
+	if u.emailIsPlaceholder {
+		return false
+	}
+	email, _ := u.RawData["email"].(string)
+	if _, hasEmail := u.RawData["email"]; u.Provider == "github" && hasEmail && email == "" {
+		// Goth retrieves the verified primary email when the public profile omits it.
+		return u.Email != ""
+	}
+	if email == "" || email != u.Email {
+		return false
+	}
+	key := "email_verified"
+	switch u.Provider {
+	case "discord":
+		key = "verified"
+	case "google":
+		key = "verified_email"
+	case "okta", "auth0":
+	default:
+		return false
+	}
+	verified, _ := u.RawData[key].(bool)
+	return verified
 }

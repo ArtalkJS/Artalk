@@ -3,6 +3,7 @@ package core
 import (
 	"strconv"
 
+	"github.com/artalkjs/artalk/v2/internal/dao"
 	"github.com/artalkjs/artalk/v2/internal/entity"
 	"github.com/artalkjs/artalk/v2/internal/log"
 )
@@ -24,33 +25,35 @@ func (app *App) syncFromConf() {
 		if admin.ReceiveEmail != nil {
 			receiveEmail = *admin.ReceiveEmail
 		}
-		if user.IsEmpty() {
-			// create
-			user = entity.User{
-				Name:         admin.Name,
-				Email:        admin.Email,
-				Link:         admin.Link,
-				Password:     admin.Password,
-				BadgeName:    admin.BadgeName,
-				BadgeColor:   admin.BadgeColor,
-				IsAdmin:      true,
-				IsInConf:     true,
-				ReceiveEmail: receiveEmail,
-			}
-			app.dao.CreateUser(&user)
-		} else {
-			// update
-			user.Name = admin.Name
-			user.Email = admin.Email
-			user.Link = admin.Link
-			user.Password = admin.Password
-			user.BadgeName = admin.BadgeName
-			user.BadgeColor = admin.BadgeColor
-			user.IsAdmin = true
-			user.IsInConf = true
-			user.ReceiveEmail = receiveEmail
-			app.dao.UpdateUser(&user)
+		settings := entity.User{
+			Name:         admin.Name,
+			Email:        admin.Email,
+			Link:         admin.Link,
+			Password:     admin.Password,
+			BadgeName:    admin.BadgeName,
+			BadgeColor:   admin.BadgeColor,
+			ReceiveEmail: receiveEmail,
+			IsAdmin:      true,
+			IsInConf:     true,
 		}
+		if user.IsEmpty() {
+			if err := app.dao.CreateUser(&settings); err != nil {
+				log.Error("Could not create configured administrator: ", err)
+			}
+			continue
+		}
+		if !user.IsAdmin {
+			log.Errorf("Skipping configured administrator %q: nickname and email belong to a non-admin account", admin.Name)
+			continue
+		}
+		// Recheck the role at write time and update only settings owned by the configuration.
+		err := app.dao.DB().Model(&entity.User{}).Where("id = ? AND is_admin = ?", user.ID, true).
+			Select("name", "email", "link", "password", "badge_name", "badge_color", "receive_email", "is_in_conf").
+			Updates(&settings).Error
+		if err != nil {
+			log.Error("Could not update configured administrator: ", err)
+		}
+		app.dao.CacheAction(func(c *dao.DaoCache) { c.UserCacheDel(&user) })
 	}
 
 	// 清理配置文件中不存在的用户

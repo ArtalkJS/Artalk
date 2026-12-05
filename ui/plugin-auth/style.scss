@@ -229,33 +229,6 @@
       margin-bottom: 20px;
     }
 
-    .atk-usernames {
-      display: flex;
-      flex-direction: column;
-      color: var(--at-color-font);
-      margin-bottom: 20px;
-
-      .atk-item {
-        border-radius: 10px;
-        padding: 10px 15px;
-        margin: 5px 0;
-        display: flex;
-        justify-content: space-between;
-        place-items: center;
-        cursor: pointer;
-        border: 1px solid var(--at-color-border);
-
-        &.active {
-          background: var(--at-color-bg-grey);
-        }
-
-        .atk-username {
-          flex: auto;
-          text-align: center;
-        }
-      }
-    }
-
     .atk-dialog-footer {
       display: flex;
       justify-content: space-between;

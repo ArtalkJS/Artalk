@@ -7,6 +7,7 @@ import (
 	"github.com/artalkjs/artalk/v2/internal/entity"
 	"github.com/artalkjs/artalk/v2/internal/log"
 	"github.com/artalkjs/artalk/v2/internal/template"
+	"github.com/artalkjs/artalk/v2/internal/utils"
 )
 
 var _ Service = (*EmailService)(nil)
@@ -84,6 +85,9 @@ func (e *EmailService) AsyncSend(notify *entity.Notify) {
 	}
 
 	receiveUser := e.app.Dao().FetchUserForNotify(notify)
+	if !utils.ValidateContactEmail(receiveUser.Email) {
+		return
+	}
 	renderer := e.GetRenderer(receiveUser.IsAdmin)
 
 	// render email body

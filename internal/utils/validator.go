@@ -2,12 +2,18 @@ package utils
 
 import (
 	"net/url"
+	"strings"
 
 	"github.com/asaskevich/govalidator"
 )
 
 func ValidateEmail(email string) bool {
 	return govalidator.IsEmail(email)
+}
+
+// ValidateContactEmail excludes non-deliverable addresses used for social profiles.
+func ValidateContactEmail(email string) bool {
+	return ValidateEmail(email) && !strings.HasSuffix(strings.ToLower(email), ".invalid")
 }
 
 func ValidateURL(v string) bool {

@@ -278,3 +278,35 @@ func TestEmailCodeCannotConsumeReplacedChallenge(t *testing.T) {
 	resp.Body.Close()
 	require.Equal(t, 200, resp.StatusCode)
 }
+
+func TestSocialMailboxNeedsProofFromBothLogins(t *testing.T) {
+	app, router := NewApiTestApp()
+	t.Cleanup(func() { require.NoError(t, app.Cleanup()) })
+	app.Conf().Auth.Email.Enabled = true
+	app.Conf().LoginTimeout = 3600
+	router.Use(limiter.ActionLimitMiddleware(app.App, limiter.ActionLimitConf{}))
+	handler.AuthEmailLogin(app.App, router)
+	handler.AuthEmailRegister(app.App, router)
+	d := app.Dao()
+	user, err := d.NewUser("Reader", "claims@example.org", "")
+	require.NoError(t, err)
+	require.NoError(t, d.CreateAuthIdentity(&entity.AuthIdentity{Provider: "fixture", RemoteUID: "subject", UserID: user.ID}))
+	issue := func() string {
+		code := entity.UserEmailVerify{Email: user.Email, Code: "123456", ExpiresAt: time.Now().Add(time.Minute)}
+		require.NoError(t, d.DB().Create(&code).Error)
+		return code.Code
+	}
+	login := handler.RequestAuthEmailLogin{Email: user.Email, Code: issue()}
+	flowRequest(t, router, "POST", "/auth/email/login", login, "", 401)
+	reg := handler.RequestAuthEmailRegister{Email: user.Email, Name: user.Name, Password: "reader password", Code: issue()}
+	flowRequest(t, router, "POST", "/auth/email/register", reg, "", 409)
+	require.Empty(t, d.FindUserByID(user.ID).Password)
+	token, err := common.LoginGetUserToken(user, app.Conf().AppKey, 60)
+	require.NoError(t, err)
+	reg.Code = issue()
+	flowRequest(t, router, "POST", "/auth/email/register", reg, token, 200)
+	login.Code = issue()
+	var result handler.ResponseUserLogin
+	require.NoError(t, json.Unmarshal(flowRequest(t, router, "POST", "/auth/email/login", login, "", 200), &result))
+	require.Equal(t, user.ID, result.User.ID)
+}

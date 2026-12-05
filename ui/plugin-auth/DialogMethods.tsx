@@ -25,7 +25,7 @@ export const DialogMethods = (props: DialogMethodsProps) => {
           ? m.link!
           : `${ctx.getConf().get().server}${m.link}`
         const { token } = await startOAuthLogin(ctx, url, m.callbackOrigin)
-        loginByToken(ctx, token)
+        await loginByToken(ctx, token)
         props.onComplete()
       })()
   }

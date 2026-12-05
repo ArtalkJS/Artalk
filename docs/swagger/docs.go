@@ -255,7 +255,7 @@ const docTemplate = `{
                         "ApiKeyAuth": []
                     }
                 ],
-                "description": "Get all users with same email, if there are more than one user with same email, need merge",
+                "description": "Check whether guest data can be claimed by the signed-in account.",
                 "produces": [
                     "application/json"
                 ],
@@ -315,7 +315,7 @@ const docTemplate = `{
                         "ApiKeyAuth": []
                     }
                 ],
-                "description": "This function is to solve the problem of multiple users with the same email address, should be called after user login and then check, and perform data merge.",
+                "description": "Move guest activity to the signed-in account after verifying its email code or, for an administrator, its password.",
                 "consumes": [
                     "application/json"
                 ],
@@ -347,6 +347,42 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/handler.Map"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/handler.Map"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
                         "schema": {
                             "allOf": [
                                 {
@@ -4758,7 +4794,16 @@ const docTemplate = `{
                 "user_name"
             ],
             "properties": {
+                "code": {
+                    "description": "Email verification code for regular users",
+                    "type": "string"
+                },
+                "password": {
+                    "description": "Current password for administrators",
+                    "type": "string"
+                },
                 "user_name": {
+                    "description": "The signed-in user's name",
                     "type": "string"
                 }
             }
@@ -4878,7 +4923,7 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "user_token": {
-                    "description": "Empty if login user is target user no need to re-login",
+                    "description": "The current session token",
                     "type": "string"
                 }
             }

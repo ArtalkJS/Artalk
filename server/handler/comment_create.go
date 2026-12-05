@@ -213,7 +213,7 @@ func getUpdateAnonymousUser(app *core.App, name string, email string, link strin
 	}
 
 	// Create or find existing user
-	user, err := app.Dao().FindCreateUser(name, email, link)
+	user, err := app.Dao().FindCreateUserForAuth(name, email, link)
 	if err != nil {
 		log.Error("[CommentCreate] Create user error: ", err)
 		return entity.User{}, fmt.Errorf("anonymous user create error")

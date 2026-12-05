@@ -2,6 +2,7 @@ package handler
 
 import (
 	"github.com/artalkjs/artalk/v2/internal/core"
+	"github.com/artalkjs/artalk/v2/internal/dao"
 	"github.com/artalkjs/artalk/v2/internal/entity"
 	"github.com/artalkjs/artalk/v2/internal/i18n"
 	"github.com/artalkjs/artalk/v2/internal/log"
@@ -40,15 +41,6 @@ func AuthEmailLogin(app *core.App, router fiber.Router) {
 
 		p.Email = strings.ToLower(strings.TrimSpace(p.Email))
 
-		findUser := func(email string) (user entity.User) {
-			users := app.Dao().FindUsersByEmail(email)
-			if len(users) == 0 {
-				return entity.User{}
-			}
-			// Select first user, if there are multiple users with same email
-			return users[0]
-		}
-
 		var user entity.User
 		if p.Code != "" {
 			// Login by verify code
@@ -56,10 +48,23 @@ func AuthEmailLogin(app *core.App, router fiber.Router) {
 				return resp
 			}
 
-			user = findUser(p.Email)
+			var err error
+			user, err = app.Dao().FindEmailLoginUser(p.Email)
+			if err != nil {
+				return common.RespError(c, 500, "User lookup failed")
+			}
 		} else if p.Password != "" {
 			// Login by password
-			user = findUser(p.Email)
+			users, err := dao.QueryUsersByEmail(app.Dao().DB(), p.Email)
+			if err != nil {
+				return common.RespError(c, 500, "User lookup failed")
+			}
+			for _, candidate := range users {
+				if candidate.Password != "" {
+					user = candidate
+					break
+				}
+			}
 
 			// Check password
 			if !user.CheckPassword(p.Password) {

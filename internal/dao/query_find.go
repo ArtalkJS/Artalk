@@ -2,6 +2,7 @@ package dao
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/artalkjs/artalk/v2/internal/cache"
@@ -99,20 +100,32 @@ func (dao *Dao) _findCommentChildrenOnce(source *[]entity.Comment, parentID uint
 
 // 查找用户 (精确查找 name & email)
 func (dao *Dao) FindUser(name string, email string) entity.User {
-	user, _ := QueryDBWithCache(dao, fmt.Sprintf(UserByNameEmailKey, strings.ToLower(name), strings.ToLower(email)), func() (user entity.User, err error) {
-		dao.DB().Where("LOWER(name) = LOWER(?) AND LOWER(email) = LOWER(?)", name, email).First(&user) // 不区分大小写
-		return user, nil
-	})
-
+	query := func() (user entity.User, err error) {
+		users, err := QueryUsersByEmail(dao.db.Where("LOWER(name) = LOWER(?)", name), email)
+		if len(users) > 0 {
+			user = users[0]
+		}
+		return user, err
+	}
+	key := fmt.Sprintf(UserByNameEmailKey, strings.ToLower(name), strings.ToLower(email))
+	user, _ := QueryDBWithCache(dao, key, query)
+	// Old cache entries may have been populated using a broader SQL collation.
+	if !user.IsEmpty() && strings.ToLower(user.Email) != strings.ToLower(email) {
+		dao.CacheAction(func(c *DaoCache) { c.DelCache(key) })
+		user, _ = query()
+	}
 	return user
 }
 
 // 查找用户 ID (仅根据 email)
 func (dao *Dao) FindUserIdsByEmail(email string) []uint {
 	userIDs, _ := QueryDBWithCache(dao, fmt.Sprintf(UserIDByEmailKey, strings.ToLower(email)), func() ([]uint, error) {
-		userIDs := []uint{}
-		dao.DB().Model(&entity.User{}).Where("LOWER(email) = LOWER(?)", email).Pluck("id", &userIDs)
-		return userIDs, nil
+		users, err := QueryUsersByEmail(dao.db.Select("id", "email"), email)
+		ids := make([]uint, len(users))
+		for i, user := range users {
+			ids[i] = user.ID
+		}
+		return ids, err
 	})
 
 	return userIDs
@@ -121,13 +134,30 @@ func (dao *Dao) FindUserIdsByEmail(email string) []uint {
 // 查找用户 (仅根据 email)
 func (dao *Dao) FindUsersByEmail(email string) []entity.User {
 	userIds := dao.FindUserIdsByEmail(email)
+	email = strings.ToLower(email)
 
 	users := []entity.User{}
 	for _, id := range userIds {
-		users = append(users, dao.FindUserByID(id))
+		user := dao.FindUserByID(id)
+		if !user.IsEmpty() && strings.ToLower(user.Email) == email {
+			users = append(users, user)
+		}
 	}
 
 	return users
+}
+
+// QueryUsersByEmail reads the current rows using the supplied query or transaction.
+func QueryUsersByEmail(db *DB, email string) ([]entity.User, error) {
+	var candidates []entity.User
+	if err := db.Where("LOWER(email) = LOWER(?)", email).Order("id").Find(&candidates).Error; err != nil {
+		return nil, err
+	}
+	// Some database collations ignore accents as well as case.
+	email = strings.ToLower(email)
+	return slices.DeleteFunc(candidates, func(user entity.User) bool {
+		return strings.ToLower(user.Email) != email
+	}), nil
 }
 
 // 查找用户 (通过 ID)

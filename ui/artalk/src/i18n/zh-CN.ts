@@ -91,7 +91,7 @@ const zhCN: I18n = {
   nextStep: '下一步',
   skipVerify: '跳过验证',
   logoutConfirm: '确定要退出登录吗？',
-  accountMergeNotice: '您的电子邮件下有多个不同 ID 的账户。',
+  accountMergeNotice: '验证邮箱后，可将该邮箱下的访客评论、通知和投票归入当前账户。',
   accountMergeSelectOne: '请选择将所有数据合并到其中的一个。',
   accountMergeConfirm: '所有数据将合并到 ID 为 {id} 的账户中。',
   dismiss: '忽略',

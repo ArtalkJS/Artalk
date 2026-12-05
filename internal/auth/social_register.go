@@ -1,56 +1,81 @@
 package auth
 
 import (
+	"crypto/rand"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/artalkjs/artalk/v2/internal/dao"
 	"github.com/artalkjs/artalk/v2/internal/entity"
 	"github.com/artalkjs/artalk/v2/internal/utils"
+	"gorm.io/gorm"
 )
 
-func RegisterSocialUser(dao *dao.Dao, u SocialUser) (entity.AuthIdentity, error) {
-	if u.Name == "" {
-		return entity.AuthIdentity{}, fmt.Errorf("cannot fetch user name from social identity provider")
-	}
-	if u.Email == "" {
-		return entity.AuthIdentity{}, fmt.Errorf("cannot fetch user email from social identity provider")
-	}
-	if !utils.ValidateEmail(u.Email) {
-		return entity.AuthIdentity{}, fmt.Errorf("email is invalid which fetched from social identity provider")
+func FindOrCreateSocialIdentity(d *dao.Dao, u SocialUser) (entity.AuthIdentity, error) {
+	if u.Provider == "" || u.RemoteUID == "" || u.Name == "" {
+		return entity.AuthIdentity{}, fmt.Errorf("incomplete social identity")
 	}
 
+	var identity entity.AuthIdentity
 	var user entity.User
-	var err error
-	if u.Provider == "okta" || (u.Provider == "gitea" && u.RemoteUID != u.UserID) {
-		// A tenant's profile is not proof of ownership of an existing
-		// Artalk account, even when its name and email match.
-		user, err = dao.NewUser(u.Name, u.Email, u.Link)
-	} else {
-		user, err = dao.FindCreateUser(u.Name, u.Email, u.Link)
-	}
+	err := d.DB().Transaction(func(tx *gorm.DB) error {
+		var matches []entity.AuthIdentity
+		if err := tx.Where("provider = ? AND remote_uid = ?", u.Provider, u.RemoteUID).Find(&matches).Error; err != nil {
+			return err
+		}
+		// Provider subjects are case-sensitive, even on case-insensitive databases.
+		for _, m := range matches {
+			if m.Provider == u.Provider && m.RemoteUID == u.RemoteUID {
+				if !identity.IsEmpty() && identity.UserID != m.UserID {
+					return fmt.Errorf("social identity is linked to multiple users")
+				}
+				identity = m
+			}
+		}
+		if !identity.IsEmpty() {
+			return nil
+		}
+
+		email := strings.TrimSpace(u.Email)
+		useProviderEmail := utils.ValidateContactEmail(email)
+		if useProviderEmail {
+			var conflicts int64
+			// An older guest profile can be claimed after mailbox verification.
+			linked := tx.Model(&entity.AuthIdentity{}).Select("user_id")
+			err := tx.Model(&entity.User{}).Where("LOWER(name) = LOWER(?) AND LOWER(email) = LOWER(?)", u.Name, email).
+				Where("is_admin = ? OR password <> '' OR id IN (?)", true, linked).Count(&conflicts).Error
+			if err != nil {
+				return err
+			}
+			useProviderEmail = conflicts == 0
+		}
+		if !useProviderEmail {
+			email = rand.Text() + "@users.artalk.invalid"
+		}
+		user = entity.User{Name: u.Name, Email: email}
+		if useProviderEmail && providerVerifiedEmail(u) {
+			user.VerifiedEmail = email
+		}
+		if utils.ValidateURL(u.Link) {
+			user.Link = u.Link
+		}
+		if err := tx.Create(&user).Error; err != nil {
+			return err
+		}
+
+		now := time.Now()
+		identity = entity.AuthIdentity{Provider: u.Provider, RemoteUID: u.RemoteUID, UserID: user.ID, Token: u.AccessToken, ConfirmedAt: &now}
+		if !u.ExpiresAt.IsZero() {
+			identity.ExpiresAt = &u.ExpiresAt
+		}
+		return tx.Create(&identity).Error
+	})
 	if err != nil {
 		return entity.AuthIdentity{}, err
 	}
-
-	var expiresAt *time.Time
-	if !u.ExpiresAt.IsZero() {
-		expiresAt = &u.ExpiresAt
+	if !user.IsEmpty() {
+		d.CacheAction(func(c *dao.DaoCache) { c.UserCacheDel(&user) })
 	}
-
-	// Store user auth identity in db
-	now := time.Now()
-	authIdentity := entity.AuthIdentity{
-		Provider:    u.Provider,
-		RemoteUID:   u.RemoteUID,
-		UserID:      user.ID,
-		Token:       u.AccessToken,
-		ConfirmedAt: &now,
-		ExpiresAt:   expiresAt,
-	}
-	if err := dao.CreateAuthIdentity(&authIdentity); err != nil {
-		return entity.AuthIdentity{}, err
-	}
-
-	return authIdentity, nil
+	return identity, nil
 }

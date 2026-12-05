@@ -51,7 +51,7 @@ func AuthEmailSend(app *core.App, router fiber.Router) {
 
 		// Check email
 		p.Email = strings.ToLower(strings.TrimSpace(p.Email))
-		if !utils.ValidateEmail(p.Email) {
+		if !utils.ValidateContactEmail(p.Email) {
 			return common.RespError(c, 400, "Invalid email")
 		}
 
@@ -76,8 +76,7 @@ func AuthEmailSend(app *core.App, router fiber.Router) {
 		}
 
 		code := utils.RandomStringWithAlphabet(6, "0123456789")
-		var emailVerify entity.UserEmailVerify
-		err = app.Dao().DB().Where("LOWER(email) = ?", p.Email).First(&emailVerify).Error
+		emailVerify, err := findEmailChallenge(app.Dao().DB(), p.Email)
 		switch {
 		case errors.Is(err, gorm.ErrRecordNotFound):
 			emailVerify = entity.UserEmailVerify{
@@ -132,10 +131,23 @@ func AuthEmailSend(app *core.App, router fiber.Router) {
 
 const emailVerifyMaxAttempts = 5
 
+func findEmailChallenge(db *gorm.DB, email string) (entity.UserEmailVerify, error) {
+	var matches []entity.UserEmailVerify
+	if err := db.Where("LOWER(email) = ?", email).Order("id").Find(&matches).Error; err != nil {
+		return entity.UserEmailVerify{}, err
+	}
+	for _, challenge := range matches {
+		if strings.ToLower(challenge.Email) == email {
+			return challenge, nil
+		}
+	}
+	return entity.UserEmailVerify{}, gorm.ErrRecordNotFound
+}
+
 func CheckEmailVerifyCode(app *core.App, c *fiber.Ctx, email string, code string) (ok bool, resp error) {
 	email = strings.ToLower(strings.TrimSpace(email))
 	code = strings.TrimSpace(code)
-	if email == "" || code == "" || !utils.ValidateEmail(email) {
+	if code == "" || !utils.ValidateContactEmail(email) {
 		return false, common.RespError(c, 400, "Invalid email or code")
 	}
 
@@ -143,11 +155,8 @@ func CheckEmailVerifyCode(app *core.App, c *fiber.Ctx, email string, code string
 	// A failed match must spend an attempt before another request can compare
 	// against that version, including simultaneous requests with a correct code.
 	for retry := 0; retry < emailVerifyMaxAttempts; retry++ {
-		var challenge entity.UserEmailVerify
-		err := app.Dao().DB().Where(
-			"LOWER(email) = ? AND expires_at > ? AND attempts < ? AND code <> ''",
-			email, time.Now(), emailVerifyMaxAttempts,
-		).First(&challenge).Error
+		active := app.Dao().DB().Where("expires_at > ? AND attempts < ? AND code <> ''", time.Now(), emailVerifyMaxAttempts)
+		challenge, err := findEmailChallenge(active, email)
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			break
 		}

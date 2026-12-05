@@ -2,6 +2,7 @@ package auth_test
 
 import (
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -17,12 +18,12 @@ func TestSocialRegistrationRejectsIncompleteProfilesAndStorageFailures(t *testin
 	app, err := test.NewTestApp()
 	require.NoError(t, err)
 	t.Cleanup(func() { require.NoError(t, app.Cleanup()) })
-	for _, profile := range []goth.User{
-		{Email: "reader@example.org"},
-		{Name: "Reader"},
-		{Name: "Reader", Email: "not-an-email"},
+	for _, profile := range []auth.SocialUser{
+		{User: goth.User{Name: "Reader"}, RemoteUID: "42"},
+		{User: goth.User{Provider: "github", Name: "Reader"}},
+		{User: goth.User{Provider: "github"}, RemoteUID: "42"},
 	} {
-		identity, err := auth.RegisterSocialUser(app.Dao(), auth.SocialUser{User: profile})
+		identity, err := auth.FindOrCreateSocialIdentity(app.Dao(), profile)
 		require.Error(t, err)
 		require.True(t, identity.IsEmpty())
 	}
@@ -39,17 +40,70 @@ func TestSocialRegistrationRejectsIncompleteProfilesAndStorageFailures(t *testin
 				}
 			}))
 			t.Cleanup(func() { require.NoError(t, app.Dao().DB().Callback().Create().Remove(callback)) })
-			identity, err := auth.RegisterSocialUser(app.Dao(), profile)
+			identity, err := auth.FindOrCreateSocialIdentity(app.Dao(), profile)
 			require.ErrorContains(t, err, "registration storage unavailable")
 			require.True(t, identity.IsEmpty())
 			var count int64
 			require.NoError(t, app.Dao().DB().Model(&entity.AuthIdentity{}).Where("remote_uid = ?", profile.RemoteUID).Count(&count).Error)
 			require.Zero(t, count)
+			require.NoError(t, app.Dao().DB().Model(&entity.User{}).Where("name = ?", profile.Name).Count(&count).Error)
+			require.Zero(t, count, "a failed registration must not leave a user behind")
 		})
 	}
-	identity, err := auth.RegisterSocialUser(app.Dao(), profile)
+	identity, err := auth.FindOrCreateSocialIdentity(app.Dao(), profile)
 	require.NoError(t, err)
 	require.Equal(t, profile.ExpiresAt, *identity.ExpiresAt)
 	require.Equal(t, profile.AccessToken, app.Dao().FindAuthIdentityByRemoteUID(profile.Provider, profile.RemoteUID).Token)
 	require.False(t, app.Dao().FindUserByID(identity.UserID).IsAdmin)
+}
+
+func TestSocialRegistrationUsesTheProviderIdentity(t *testing.T) {
+	app, err := test.NewTestApp()
+	require.NoError(t, err)
+	t.Cleanup(func() { require.NoError(t, app.Cleanup()) })
+	d := app.Dao()
+	admin := d.FindUserByID(1000)
+	reader := d.FindUserByID(1001)
+	otherReader, err := d.NewUser("Other reader", "other-reader@example.org", "")
+	require.NoError(t, err)
+	for _, tc := range []struct {
+		name          string
+		owner         entity.User
+		verified      bool
+		wantRealEmail bool
+	}{
+		{"existing admin", admin, false, false},
+		{"existing verified admin", admin, true, false},
+		{"existing reader", reader, false, true},
+		{"existing verified reader", otherReader, true, true},
+		{"unverified new mailbox", entity.User{Name: "unverified", Email: "new@example.org"}, false, true},
+		{"same admin mailbox", entity.User{Name: "Different name", Email: admin.Email}, false, true},
+		{"missing mailbox", entity.User{Name: "No email"}, false, false},
+		{"invalid mailbox", entity.User{Name: "Invalid email", Email: "bad-address"}, false, false},
+		{"verified new mailbox", entity.User{Name: "new", Email: "new@example.org"}, true, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			profile := auth.SocialUser{User: goth.User{Provider: "discord", UserID: tc.name, Name: tc.owner.Name, Email: tc.owner.Email, RawData: map[string]any{"email": tc.owner.Email, "verified": tc.verified}}, RemoteUID: tc.name}
+			identity, err := auth.FindOrCreateSocialIdentity(d, profile)
+			require.NoError(t, err)
+			user := d.FindUserByID(identity.UserID)
+			require.False(t, user.IsAdmin)
+			allowed, err := d.CanSignInByEmail(user)
+			require.NoError(t, err)
+			require.Equal(t, tc.wantRealEmail && tc.verified, allowed)
+			require.NotEqual(t, tc.owner.ID, user.ID)
+			if tc.wantRealEmail {
+				require.Equal(t, tc.owner.Email, user.Email)
+			} else {
+				require.True(t, strings.HasSuffix(user.Email, "@users.artalk.invalid"))
+			}
+			if tc.owner.ID != 0 {
+				require.Equal(t, tc.owner.ID, d.FindUser(tc.owner.Name, tc.owner.Email).ID)
+			}
+			profile.Email = "changed@example.org"
+			again, err := auth.FindOrCreateSocialIdentity(d, profile)
+			require.NoError(t, err)
+			require.Equal(t, identity.ID, again.ID)
+		})
+	}
 }

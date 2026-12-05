@@ -15,6 +15,7 @@ type User struct {
 	gorm.Model
 	Name           string `gorm:"index;size:255"`
 	Email          string `gorm:"index;size:255"`
+	VerifiedEmail  string `gorm:"size:255" json:"-"` // Mailbox proven for this account. Legacy social profiles have no proof.
 	Link           string
 	Password       string
 	BadgeName      string

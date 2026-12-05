@@ -40,8 +40,8 @@ func TestSocialProfileFallbacks(t *testing.T) {
 	}{
 		{"GitHub blog", goth.User{Provider: "github", UserID: "42", Name: "Reader", Email: "reader@example.org", RawData: map[string]any{"blog": "https://reader.example.org", "html_url": "https://github.com/reader"}}, "reader@example.org", "Reader", "https://reader.example.org"},
 		{"GitHub profile", goth.User{Provider: "github", UserID: "42", Email: "reader@example.org", RawData: map[string]any{"html_url": "https://github.com/reader"}}, "reader@example.org", "reader", "https://github.com/reader"},
-		{"Steam without email", goth.User{Provider: "steam", UserID: "42"}, "42@steam.com", "42", ""},
-		{"Provider without profile details", goth.User{Provider: "discord", UserID: "42"}, "42@discord.com", "42", ""},
+		{"Steam without email", goth.User{Provider: "steam", UserID: "42"}, "", "42", ""},
+		{"Provider without profile details", goth.User{Provider: "discord", UserID: "42"}, "", "42", ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			user, err := GetSocialUser(tc.profile, &config.AuthConf{})

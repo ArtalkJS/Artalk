@@ -20,6 +20,7 @@ import (
 	"github.com/artalkjs/artalk/v2/server/middleware/limiter"
 	"github.com/gofiber/fiber/v2"
 	"github.com/stretchr/testify/require"
+	"gorm.io/gorm"
 )
 
 var guestA = strings.Repeat("a1", 32)
@@ -166,6 +167,30 @@ func TestGuestNotificationsAndReadAll(t *testing.T) {
 	require.Empty(t, notices.Notifies)
 }
 
+func TestAnonymousCommentCannotUseAdministratorProfile(t *testing.T) {
+	app, router := NewApiTestApp()
+	t.Cleanup(func() { require.NoError(t, app.Cleanup()) })
+	app.Conf().Captcha.Enabled = false
+	app.Conf().Auth.Enabled = false
+	router.Use(limiter.ActionLimitMiddleware(app.App, limiter.ActionLimitConf{}))
+	handler.CommentCreate(app.App, router)
+
+	admin := app.Dao().FindUserByID(1000)
+	p := handler.ParamsCommentCreate{
+		Name: " " + strings.ToUpper(admin.Name) + " ", Email: admin.Email, Link: "https://visitor.example",
+		Content: "Comment", PageKey: "/admin-profile", SiteName: "Site A",
+	}
+	body := flowRequest(t, router, http.MethodPost, "/comments", p, "", http.StatusForbidden)
+	require.Contains(t, string(body), `"need_login":true`)
+	require.True(t, app.Dao().FindPage(p.PageKey, p.SiteName).IsEmpty())
+	var count int64
+	require.NoError(t, app.Dao().DB().Model(&entity.Comment{}).Where("page_key = ?", p.PageKey).Count(&count).Error)
+	require.Zero(t, count)
+	var stored entity.User
+	require.NoError(t, app.Dao().DB().First(&stored, admin.ID).Error)
+	require.Equal(t, admin, stored)
+}
+
 func TestGuestCreationAndLegacyCompatibility(t *testing.T) {
 	app, router := NewApiTestApp()
 	defer app.Cleanup()
@@ -177,15 +202,23 @@ func TestGuestCreationAndLegacyCompatibility(t *testing.T) {
 	handler.CommentCreate(app.App, router)
 	handler.CommentGet(app.App, router)
 	handler.PagePV(app.App, router)
+	var readerID uint
+	name, email, link := "guest", "guest@example.com", ""
 	for i, guest := range []string{guestA, guestB, ""} {
 		page := fmt.Sprintf("/guest-new-%d", i)
 		resp := guestRequest(t, router, "POST", "/comments", guest, "", handler.ParamsCommentCreate{
-			Name: "guest", Email: "guest@example.com", Content: "pending test", SiteName: "Site A", PageKey: page, PageTitle: "Guest test",
+			Name: name, Email: email, Link: link, Content: "pending test", SiteName: "Site A", PageKey: page, PageTitle: "Guest test",
 		})
 		require.Equal(t, 200, resp.StatusCode)
 		var created handler.ResponseCommentCreate
 		require.NoError(t, json.NewDecoder(resp.Body).Decode(&created))
 		comment := app.Dao().FindComment(created.ID)
+		if i == 0 {
+			readerID = comment.UserID
+			name, email, link = "Guest", "Guest@example.com", "https://reader.example.org"
+		} else {
+			require.Equal(t, readerID, comment.UserID)
+		}
 		if guest != "" {
 			require.Equal(t, guestHash(guest), comment.GuestTokenHash)
 		} else {
@@ -208,6 +241,11 @@ func TestGuestCreationAndLegacyCompatibility(t *testing.T) {
 		require.Equal(t, expected, guestRequest(t, router, "GET", fmt.Sprintf("/comments/%d", created.ID), guest, "", nil).StatusCode)
 		require.Equal(t, 404, guestRequest(t, router, "GET", fmt.Sprintf("/comments/%d?guest_token=%s", created.ID, url.QueryEscape(guest)), "", "", nil).StatusCode)
 	}
+	var reader entity.User
+	require.NoError(t, app.Dao().DB().First(&reader, readerID).Error)
+	require.Equal(t, name, reader.Name)
+	require.Equal(t, email, reader.Email)
+	require.Equal(t, link, reader.Link)
 }
 
 func TestGuestHeaderCors(t *testing.T) {
@@ -224,4 +262,37 @@ func TestGuestHeaderCors(t *testing.T) {
 	defer resp.Body.Close()
 	require.Equal(t, 204, resp.StatusCode)
 	require.Contains(t, strings.ToLower(resp.Header.Get("Access-Control-Allow-Headers")), "x-artalk-guest")
+}
+
+func TestAnonymousCommentRechecksRoleBeforeInsert(t *testing.T) {
+	for _, authEnabled := range []bool{false, true} {
+		t.Run(fmt.Sprint(authEnabled), func(t *testing.T) {
+			app, router := NewApiTestApp()
+			t.Cleanup(func() { require.NoError(t, app.Cleanup()) })
+			app.Conf().Captcha.Enabled = false
+			app.Conf().Auth.Enabled = authEnabled
+			app.Conf().Auth.Anonymous = true
+			router.Use(limiter.ActionLimitMiddleware(app.App, limiter.ActionLimitConf{}))
+			handler.CommentCreate(app.App, router)
+			user := app.Dao().FindUserByID(1001)
+			database := app.Dao().DB()
+			promoted := false
+			require.NoError(t, database.Callback().Create().Before("gorm:create").Register("test:promote_before_comment", func(tx *gorm.DB) {
+				if tx.Statement.Schema != nil && tx.Statement.Schema.Name == "Page" {
+					promoted = true
+					tx.AddError(database.Model(&user).UpdateColumn("is_admin", true).Error)
+				}
+			}))
+			t.Cleanup(func() { database.Callback().Create().Remove("test:promote_before_comment") })
+			p := handler.ParamsCommentCreate{
+				Name: user.Name, Email: user.Email, Content: "role changed",
+				PageKey: "/role-changed-before-insert", SiteName: "Site A",
+			}
+			flowRequest(t, router, http.MethodPost, "/comments", p, "", http.StatusForbidden)
+			require.True(t, promoted)
+			var count int64
+			require.NoError(t, database.Model(&entity.Comment{}).Where("page_key = ?", p.PageKey).Count(&count).Error)
+			require.Zero(t, count)
+		})
+	}
 }

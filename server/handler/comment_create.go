@@ -4,14 +4,17 @@ import (
 	"cmp"
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/artalkjs/artalk/v2/internal/core"
+	"github.com/artalkjs/artalk/v2/internal/dao"
 	"github.com/artalkjs/artalk/v2/internal/entity"
 	"github.com/artalkjs/artalk/v2/internal/i18n"
 	"github.com/artalkjs/artalk/v2/internal/log"
 	"github.com/artalkjs/artalk/v2/internal/utils"
 	"github.com/artalkjs/artalk/v2/server/common"
 	"github.com/gofiber/fiber/v2"
+	"gorm.io/gorm"
 )
 
 type ParamsCommentCreate struct {
@@ -105,6 +108,9 @@ func CommentCreate(app *core.App, router fiber.Router) {
 			// Anonymous user
 			isVerified = false
 			if user, err = getUpdateAnonymousUser(app, p.Name, p.Email, p.Link, ip, ua); err != nil {
+				if errors.Is(err, fiber.ErrForbidden) {
+					return common.RespError(c, 403, i18n.T("Admin access required"), Map{"need_login": true})
+				}
 				return common.RespError(c, 500, err.Error())
 			}
 		} else if err != nil {
@@ -149,9 +155,39 @@ func CommentCreate(app *core.App, router fiber.Router) {
 		}
 
 		// Save the comment
-		if err := app.Dao().CreateComment(&comment); err != nil {
+		saveComment := func() error {
+			if isVerified {
+				return app.Dao().CreateComment(&comment)
+			}
+			// The insert is provisional until we confirm the author is still a guest.
+			return app.Dao().Transaction(func(tx *dao.Dao) error {
+				if err := tx.CreateComment(&comment); err != nil {
+					return err
+				}
+				var current entity.User
+				err := tx.DB().Select("name", "email", "is_admin").First(&current, user.ID).Error
+				if errors.Is(err, gorm.ErrRecordNotFound) {
+					return fiber.ErrForbidden
+				}
+				if err != nil {
+					return err
+				}
+				if current.IsAdmin || current.Name != user.Name || current.Email != user.Email {
+					return fiber.ErrForbidden
+				}
+				return nil
+			})
+		}
+		if err := saveComment(); err != nil {
+			if errors.Is(err, fiber.ErrForbidden) {
+				return common.RespError(c, 403, i18n.T("Admin access required"), Map{"need_login": true})
+			}
 			log.Error("Save Comment error: ", err)
 			return common.RespError(c, 500, i18n.T("Comment failed"))
+		}
+
+		if !isVerified {
+			app.Dao().CacheAction(func(cache *dao.DaoCache) { cache.CommentCacheSave(&comment) })
 		}
 
 		// Async jobs after comment created
@@ -213,10 +249,16 @@ func getUpdateAnonymousUser(app *core.App, name string, email string, link strin
 	}
 
 	// Create or find existing user
-	user, err := app.Dao().FindCreateUser(name, email, link)
+	user, err := app.Dao().FindCreateUserForAuth(name, email, link)
 	if err != nil {
 		log.Error("[CommentCreate] Create user error: ", err)
 		return entity.User{}, fmt.Errorf("anonymous user create error")
+	}
+
+	// The database collation can match names that Go's case folding treats as distinct.
+	// Authorize the resolved user before writing their profile or a comment.
+	if user.IsAdmin {
+		return entity.User{}, fiber.ErrForbidden
 	}
 
 	// Update anonymous user profile
@@ -226,11 +268,18 @@ func getUpdateAnonymousUser(app *core.App, name string, email string, link strin
 		user.LastIP = ip
 		user.LastUA = ua
 
-		// for modify the case of name but with the same name
-		user.Name = name
-		user.Email = email
+		if strings.EqualFold(user.Name, name) {
+			user.Name = name
+		}
+		user.Email = strings.TrimSpace(email)
 
-		app.Dao().UpdateUser(&user)
+		if err := app.Dao().UpdateGuestProfile(&user); err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return entity.User{}, fiber.ErrForbidden
+			}
+			log.Error("[CommentCreate] Update guest profile: ", err)
+			return entity.User{}, fmt.Errorf("anonymous user update error")
+		}
 	}
 
 	return user, nil

@@ -1,6 +1,7 @@
 package dao_test
 
 import (
+	"errors"
 	"fmt"
 	"sync"
 	"sync/atomic"
@@ -8,8 +9,11 @@ import (
 	"time"
 
 	"github.com/artalkjs/artalk/v2/internal/dao"
+	"github.com/artalkjs/artalk/v2/internal/entity"
 	"github.com/artalkjs/artalk/v2/test"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	"gorm.io/gorm"
 )
 
 func TestFindCreateSite(t *testing.T) {
@@ -159,6 +163,44 @@ func TestFindCreateUser(t *testing.T) {
 		assert.False(t, result.IsEmpty())
 		assert.Equal(t, app.Dao().FindUser("userA", "user_a@qwqaq.com"), result)
 	})
+}
+
+func TestFindCreateUserReadsCurrentRole(t *testing.T) {
+	app, err := test.NewTestApp()
+	require.NoError(t, err)
+	defer app.Cleanup()
+	d := app.Dao()
+	cache := newTestDaoCache(t)
+	defer cache.Close()
+	d.SetCache(cache)
+	reader, err := d.NewUser("Reader", "reader@example.org", "")
+	require.NoError(t, err)
+	require.False(t, d.FindUser(reader.Name, reader.Email).IsAdmin)
+	require.NoError(t, d.DB().Model(&reader).UpdateColumn("is_admin", true).Error)
+	cached, err := d.FindCreateUser(reader.Name, reader.Email, "")
+	require.NoError(t, err)
+	require.False(t, cached.IsAdmin)
+	current, err := d.FindCreateUserForAuth(reader.Name, reader.Email, "")
+	require.NoError(t, err)
+	require.Equal(t, reader.ID, current.ID)
+	require.True(t, current.IsAdmin)
+}
+
+func TestFindCreateUserStopsOnLookupError(t *testing.T) {
+	app, err := test.NewTestApp()
+	require.NoError(t, err)
+	defer app.Cleanup()
+	d := app.Dao()
+	lookupErr := errors.New("user lookup failed")
+	queries := d.DB().Callback().Query()
+	require.NoError(t, queries.Before("gorm:query").Register("test:lookup_error", func(tx *gorm.DB) { tx.AddError(lookupErr) }))
+	const email = "lookup-error@example.org"
+	_, err = d.FindCreateUserForAuth("Reader", email, "")
+	require.ErrorIs(t, err, lookupErr)
+	require.NoError(t, queries.Remove("test:lookup_error"))
+	var count int64
+	require.NoError(t, d.DB().Model(&entity.User{}).Where("email = ?", email).Count(&count).Error)
+	require.Zero(t, count)
 }
 
 type mockEntity struct {

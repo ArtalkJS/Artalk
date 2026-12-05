@@ -61,6 +61,22 @@ func (dao *Dao) UpdateUser(user *entity.User) error {
 	return nil
 }
 
+// UpdateGuestProfile writes only the fields a guest can change by posting a comment.
+func (dao *Dao) UpdateGuestProfile(user *entity.User) error {
+	guest := dao.db.Model(&entity.User{}).Where("id = ? AND (is_admin = ? OR is_admin IS NULL)", user.ID, false).
+		Where("LOWER(name) = LOWER(?) AND LOWER(email) = LOWER(?)", user.Name, user.Email)
+	result := guest.Select("name", "email", "link", "last_ip", "last_ua").Updates(user)
+	if result.Error != nil {
+		return result.Error
+	}
+	if result.RowsAffected == 0 {
+		// Some drivers report zero for an unchanged row.
+		return guest.Select("id").Take(&entity.User{}).Error
+	}
+	dao.CacheAction(func(cache *DaoCache) { cache.UserCacheDel(user) })
+	return nil
+}
+
 func (dao *Dao) UpdatePage(page *entity.Page) error {
 	err := dao.DB().Save(page).Error
 	if err != nil {

@@ -57,6 +57,7 @@ func (dao *Dao) CreateUser(user *entity.User) error {
 
 	// 制备缓存
 	dao.CacheAction(func(cache *DaoCache) {
+		cache.UserCacheDel(user)
 		cache.UserCacheSave(user)
 	})
 

@@ -10,6 +10,27 @@ import (
 	"gorm.io/gorm"
 )
 
+func TestGuestProfileUpdatePreservesAccountCredentials(t *testing.T) {
+	app, err := test.NewTestApp()
+	require.NoError(t, err)
+	t.Cleanup(func() { require.NoError(t, app.Cleanup()) })
+	d := app.Dao()
+	user := d.FindUserByID(1001)
+	user.Link = "https://reader.example.org"
+	require.NoError(t, d.DB().Model(&user).UpdateColumn("password", "existing password").Error)
+	require.NoError(t, d.UpdateGuestProfile(&user))
+	require.NoError(t, d.DB().First(&user, user.ID).Error)
+	require.Equal(t, "existing password", user.Password)
+	require.Equal(t, "https://reader.example.org", user.Link)
+
+	require.NoError(t, d.DB().Model(&user).UpdateColumn("is_admin", true).Error)
+	user.Link = ""
+	require.ErrorIs(t, d.UpdateGuestProfile(&user), gorm.ErrRecordNotFound)
+	require.NoError(t, d.DB().First(&user, user.ID).Error)
+	require.True(t, user.IsAdmin)
+	require.Equal(t, "https://reader.example.org", user.Link)
+}
+
 func TestFailedUpdatesKeepCachedDataConsistentWithStorage(t *testing.T) {
 	app, err := test.NewTestApp()
 	require.NoError(t, err)

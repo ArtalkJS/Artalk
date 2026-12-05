@@ -7,6 +7,7 @@ import (
 	"github.com/artalkjs/artalk/v2/internal/entity"
 	"github.com/artalkjs/artalk/v2/internal/log"
 	"github.com/artalkjs/artalk/v2/internal/utils"
+	"github.com/samber/lo"
 	"golang.org/x/sync/singleflight"
 )
 
@@ -60,6 +61,15 @@ func (dao *Dao) FindCreatePage(pageKey string, pageTitle string, siteName string
 }
 
 func (dao *Dao) FindCreateUser(name string, email string, link string) (entity.User, error) {
+	return dao.findCreateUser(name, email, link, dao.cache != nil)
+}
+
+// FindCreateUserForAuth reads the current identity from the database.
+func (dao *Dao) FindCreateUserForAuth(name, email, link string) (entity.User, error) {
+	return dao.findCreateUser(name, email, link, false)
+}
+
+func (dao *Dao) findCreateUser(name, email, link string, useCachedUser bool) (entity.User, error) {
 	name = strings.TrimSpace(name)
 	email = strings.TrimSpace(email)
 	link = strings.TrimSpace(link)
@@ -69,11 +79,18 @@ func (dao *Dao) FindCreateUser(name string, email string, link string) (entity.U
 	if !utils.ValidateEmail(email) {
 		return entity.User{}, fmt.Errorf("email is invalid")
 	}
+	if useCachedUser {
+		if user := dao.FindUser(name, email); !user.IsEmpty() {
+			return user, nil
+		}
+	}
 	if link != "" && !utils.ValidateURL(link) {
 		link = ""
 	}
-	return FindCreateAction(fmt.Sprintf(UserByNameEmailKey, name, email), func() (entity.User, error) {
-		return dao.FindUser(name, email), nil
+	key := fmt.Sprintf(UserByNameEmailKey, strings.ToLower(name), strings.ToLower(email))
+	return FindCreateAction(key, func() (entity.User, error) {
+		users, err := QueryUsersByEmail(dao.db.Where("LOWER(name) = LOWER(?)", name), email)
+		return lo.FirstOrEmpty(users), err
 	}, func() (entity.User, error) {
 		user, err := dao.NewUser(name, email, link) // save a new user
 		if err != nil {

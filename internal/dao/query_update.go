@@ -36,12 +36,26 @@ func (dao *Dao) UpdateSite(site *entity.Site) error {
 }
 
 func (dao *Dao) UpdateUser(user *entity.User) error {
-	err := dao.DB().Save(user).Error
-	if err != nil {
-		log.Error("Update User error: ", err)
-		return err
+	var previous entity.User
+	if dao.cache != nil {
+		if err := dao.DB().Select("id", "name", "email").First(&previous, user.ID).Error; err != nil {
+			return err
+		}
+	}
+	result := dao.DB().Select("*").Updates(user)
+	if result.Error != nil {
+		log.Error("Update User error: ", result.Error)
+		return result.Error
+	}
+	if result.RowsAffected == 0 {
+		// Some drivers report zero when an existing row is unchanged.
+		if err := dao.DB().Select("id").First(&entity.User{}, user.ID).Error; err != nil {
+			return err
+		}
 	}
 	dao.CacheAction(func(cache *DaoCache) {
+		cache.UserCacheDel(&previous)
+		cache.UserCacheDel(user)
 		cache.UserCacheSave(user)
 	})
 	return nil

@@ -1,6 +1,7 @@
 package dao_test
 
 import (
+	"errors"
 	"fmt"
 	"reflect"
 	"strings"
@@ -9,6 +10,7 @@ import (
 	"github.com/artalkjs/artalk/v2/internal/dao"
 	"github.com/artalkjs/artalk/v2/internal/entity"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"gorm.io/gorm"
 )
 
@@ -210,4 +212,98 @@ func TestCache(t *testing.T) {
 			})
 		}
 	}
+}
+
+func TestUserLookupCacheInvalidation(t *testing.T) {
+	d, database := newTestDao(t)
+	t.Cleanup(func() { sqlDB, _ := database.DB(); sqlDB.Close() })
+	c := newTestDaoCache(t)
+	t.Cleanup(c.Close)
+	d.SetCache(c)
+	const email = "cache-lifecycle@example.org"
+	users := d.FindUsersByEmail(email)
+	require.Empty(t, users)
+	user, err := d.NewUser("Original", email, "")
+	require.NoError(t, err)
+	users = d.FindUsersByEmail(email)
+	require.Len(t, users, 1)
+	require.Equal(t, user.ID, d.FindUser(user.Name, email).ID)
+
+	queries := 0
+	require.NoError(t, database.Callback().Query().Before("gorm:query").Register("test:cached_user_lookup", func(*gorm.DB) { queries++ }))
+	d.FindUsersByEmail(email)
+	require.Zero(t, queries)
+	require.NoError(t, database.Callback().Query().Remove("test:cached_user_lookup"))
+
+	const newEmail = "changed-cache@example.org"
+	users = d.FindUsersByEmail(newEmail)
+	require.Empty(t, users)
+	user.Name, user.Email = "Changed", newEmail
+	require.NoError(t, d.UpdateUser(&user))
+	require.True(t, d.FindUser("Original", email).IsEmpty())
+	users = d.FindUsersByEmail(email)
+	require.Empty(t, users)
+	users = d.FindUsersByEmail(newEmail)
+	require.Len(t, users, 1)
+	require.Equal(t, "Changed", users[0].Name)
+	require.NoError(t, d.DelUser(&user))
+	users = d.FindUsersByEmail(newEmail)
+	require.Empty(t, users)
+}
+
+func TestUpdateUserWithoutCache(t *testing.T) {
+	d, database := newTestDao(t)
+	t.Cleanup(func() { sqlDB, _ := database.DB(); sqlDB.Close() })
+	d.SetCache(nil)
+	user, err := d.NewUser("Reader", "update@example.org", "")
+	require.NoError(t, err)
+	queries := 0
+	require.NoError(t, database.Callback().Query().Before("gorm:query").Register("test:update_user_reads", func(*gorm.DB) { queries++ }))
+	user.Link = "https://example.org"
+	require.NoError(t, d.UpdateUser(&user))
+	require.Zero(t, queries)
+
+	require.NoError(t, database.Unscoped().Delete(&user).Error)
+	require.ErrorIs(t, d.UpdateUser(&user), gorm.ErrRecordNotFound)
+}
+
+func TestIdentityQueryUsesCurrentTransaction(t *testing.T) {
+	d, database := newTestDao(t)
+	t.Cleanup(func() { sqlDB, _ := database.DB(); sqlDB.Close() })
+	c := newTestDaoCache(t)
+	t.Cleanup(c.Close)
+	d.SetCache(c)
+	user, err := d.NewUser("Reader", "fresh-cache@example.org", "")
+	require.NoError(t, err)
+	d.FindUsersByEmail(user.Email)
+	require.NoError(t, database.Model(&user).UpdateColumn("is_admin", true).Error)
+	users, err := dao.QueryUsersByEmail(database, user.Email)
+	require.NoError(t, err)
+	require.Len(t, users, 1)
+	require.True(t, users[0].IsAdmin)
+	rollback := errors.New("rollback")
+	require.ErrorIs(t, database.Transaction(func(tx *gorm.DB) error {
+		require.NoError(t, tx.Model(&user).UpdateColumn("name", "Uncommitted").Error)
+		users, err := dao.QueryUsersByEmail(tx, user.Email)
+		require.NoError(t, err)
+		require.Equal(t, "Uncommitted", users[0].Name)
+		return rollback
+	}), rollback)
+	users = d.FindUsersByEmail(user.Email)
+	require.Equal(t, "Reader", users[0].Name)
+}
+
+func TestFindUserRejectsLegacyMailboxCacheEntry(t *testing.T) {
+	d, database := newTestDao(t)
+	t.Cleanup(func() { sqlDB, _ := database.DB(); sqlDB.Close() })
+	c := newTestDaoCache(t)
+	t.Cleanup(c.Close)
+	d.SetCache(c)
+	first, err := d.NewUser("Reader", "cafe@example.org", "")
+	require.NoError(t, err)
+	second, err := d.NewUser("Reader", "café@example.org", "")
+	require.NoError(t, err)
+	key := fmt.Sprintf(dao.UserByNameEmailKey, strings.ToLower(second.Name), second.Email)
+	require.NoError(t, c.StoreCache(&first, key))
+	require.Equal(t, second.ID, d.FindUser(second.Name, second.Email).ID)
 }

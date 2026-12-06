@@ -103,9 +103,17 @@ func AuthSSOExchange(app *core.App, router fiber.Router) {
 			name = email
 		}
 
-		user, err := app.Dao().FindCreateUser(name, email, "")
+		user, err := app.Dao().FindCreateUserForAuth(name, email, "")
 		if err != nil {
 			return common.RespError(c, 500, "User lookup failed: "+err.Error())
+		}
+
+		allowed, err := app.Dao().CanSignInByEmail(user)
+		if err != nil {
+			return common.RespError(c, 500, "User lookup failed")
+		}
+		if !allowed {
+			return common.RespError(c, 409, "Sign in with the linked provider to verify this email")
 		}
 
 		jwtToken, err := common.LoginGetUserToken(user, app.Conf().AppKey, app.Conf().LoginTimeout)

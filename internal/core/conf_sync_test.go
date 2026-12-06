@@ -44,4 +44,17 @@ func TestConfigSyncUpdatesExistingSiteAndAdministrator(t *testing.T) {
 	var users int64
 	require.NoError(t, storage.Model(&entity.User{}).Count(&users).Error)
 	require.EqualValues(t, 1, users)
+	guest, err := app.Dao().NewUser("Reader", "reader@example.org", "")
+	require.NoError(t, err)
+	identity := entity.AuthIdentity{Provider: "fixture", RemoteUID: "reader", UserID: guest.ID}
+	require.NoError(t, app.Dao().CreateAuthIdentity(&identity))
+	cfg.AdminUsers[0].Name, cfg.AdminUsers[0].Email = guest.Name, guest.Email
+	app.syncFromConf()
+	stored := app.Dao().FindUserByID(guest.ID)
+	require.False(t, stored.IsAdmin)
+	require.False(t, stored.IsInConf)
+	require.Empty(t, stored.Password)
+	require.Equal(t, guest.ID, app.Dao().FindAuthIdentityByRemoteUID(identity.Provider, identity.RemoteUID).UserID)
+	require.NoError(t, storage.Model(&entity.User{}).Count(&users).Error)
+	require.EqualValues(t, 2, users)
 }

@@ -82,18 +82,14 @@ func AuthSocialLogin(app *core.App, router fiber.Router) {
 		if err != nil {
 			return common.RespError(c, 500, err.Error())
 		}
-		log.Debug("[SocialLogin] ", socialUser)
+		if socialUser.Provider != provider {
+			return common.RespError(c, 400, "Social identity provider mismatch")
+		}
 
-		// Find auth identity
-		authIdentity := app.Dao().FindAuthIdentityByRemoteUID(provider, socialUser.RemoteUID)
-
-		// No auth identity record, register user
-		if authIdentity.IsEmpty() {
-			authIdentity, err = auth.RegisterSocialUser(app.Dao(), socialUser)
-			if err != nil {
-				log.Error("[SocialLogin] ", err)
-				return common.RespError(c, 500, "Failed to register user")
-			}
+		authIdentity, err := auth.FindOrCreateSocialIdentity(app.Dao(), socialUser)
+		if err != nil {
+			log.Error("[SocialLogin] ", err)
+			return common.RespError(c, 500, "Failed to resolve social identity")
 		}
 		if authIdentity.UserID == 0 {
 			return common.RespError(c, 500, "Auth Identity user_id invalid")

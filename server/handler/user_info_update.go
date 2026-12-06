@@ -64,7 +64,7 @@ func UserInfoUpdate(app *core.App, router fiber.Router) {
 		// (Verify sent email code first)
 		if p.Email != user.Email {
 			// Check email format
-			if !utils.ValidateEmail(p.Email) {
+			if !utils.ValidateContactEmail(p.Email) {
 				return common.RespError(c, 400, i18n.T("Invalid {{name}}", map[string]interface{}{"name": i18n.T("Email")}))
 			}
 
@@ -81,6 +81,7 @@ func UserInfoUpdate(app *core.App, router fiber.Router) {
 			}
 
 			user.Email = p.Email
+			user.VerifiedEmail = p.Email
 		}
 
 		// Modify link

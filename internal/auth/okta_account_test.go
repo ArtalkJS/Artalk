@@ -26,7 +26,7 @@ func TestOktaAccountsStaySeparate(t *testing.T) {
 		user, err := auth.GetSocialUser(profile, conf)
 		require.NoError(t, err)
 		require.True(t, app.Dao().FindAuthIdentityByRemoteUID("okta", user.RemoteUID).IsEmpty())
-		identity, err := auth.RegisterSocialUser(app.Dao(), user)
+		identity, err := auth.FindOrCreateSocialIdentity(app.Dao(), user)
 		require.NoError(t, err)
 		require.NotEqual(t, existing.ID, identity.UserID)
 		require.NotEqual(t, previousID, identity.UserID)

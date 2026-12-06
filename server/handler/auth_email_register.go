@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/artalkjs/artalk/v2/internal/core"
+	"github.com/artalkjs/artalk/v2/internal/entity"
 	"github.com/artalkjs/artalk/v2/internal/utils"
 	"github.com/artalkjs/artalk/v2/server/common"
 	"github.com/gofiber/fiber/v2"
@@ -60,26 +61,39 @@ func AuthEmailRegister(app *core.App, router fiber.Router) {
 			return common.RespError(c, 400, "Password must be at least 6 characters")
 		}
 
-		// Select first user, if there are multiple users with same email
-		// If name is empty, it is the mode of updating user (like forget password)
-		if p.Name == "" {
-			users := app.Dao().FindUsersByEmail(p.Email)
-			if len(users) == 0 {
+		var user entity.User
+		var err error
+		caller, authErr := common.GetUserByReq(app, c)
+		ownsAccount := authErr == nil && strings.ToLower(caller.Email) == strings.ToLower(p.Email) && (p.Name == "" || p.Name == caller.Name)
+		if ownsAccount {
+			user = caller
+		} else if p.Name == "" {
+			user, err = app.Dao().FindEmailLoginUser(p.Email)
+			if err != nil {
+				return common.RespError(c, 500, "User lookup failed")
+			}
+			if user.IsEmpty() {
 				return common.RespError(c, 400, "User not found")
 			}
-			p.Name = users[0].Name
 		}
 
-		// Check email verify code
 		if ok, resp := CheckEmailVerifyCode(app, c, p.Email, p.Code); !ok {
 			return resp
 		}
-
-		// Create user
-		user, err := app.Dao().FindCreateUser(p.Name, p.Email, p.Link)
-		if err != nil {
-			return common.RespError(c, 500, "Failed to create user")
+		if user.IsEmpty() {
+			user, err = app.Dao().FindCreateUserForAuth(p.Name, p.Email, p.Link)
+			if err != nil {
+				return common.RespError(c, 500, "User lookup failed")
+			}
+			allowed, err := app.Dao().CanSignInByEmail(user)
+			if err != nil {
+				return common.RespError(c, 500, "User lookup failed")
+			}
+			if !allowed {
+				return common.RespError(c, 409, "Sign in with the linked provider to verify this email")
+			}
 		}
+		user.VerifiedEmail = user.Email
 
 		// Update user
 		if err := user.SetPasswordEncrypt(p.Password); err != nil {

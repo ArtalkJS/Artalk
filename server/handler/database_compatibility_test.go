@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/artalkjs/artalk/v2/internal/auth"
 	"github.com/artalkjs/artalk/v2/internal/cache"
 	"github.com/artalkjs/artalk/v2/internal/config"
 	"github.com/artalkjs/artalk/v2/internal/core"
@@ -25,6 +26,7 @@ import (
 	"github.com/artalkjs/artalk/v2/server/handler"
 	"github.com/artalkjs/artalk/v2/server/middleware/limiter"
 	"github.com/gofiber/fiber/v2"
+	"github.com/markbates/goth"
 	"github.com/stretchr/testify/require"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
@@ -206,6 +208,49 @@ func TestDatabaseCompatibility(t *testing.T) {
 		require.NoError(t, database.Model(&parentA).Update("site_name", site.Name).Error)
 	})
 
+	t.Run("social identities use exact provider subjects", func(t *testing.T) {
+		profile := auth.SocialUser{User: goth.User{Provider: "discord", Name: admin.Name, Email: admin.Email}, RemoteUID: "Reader"}
+		first, err := auth.FindOrCreateSocialIdentity(d, profile)
+		require.NoError(t, err)
+		require.NotEqual(t, admin.ID, first.UserID)
+		profile.RemoteUID = "reader"
+		second, err := auth.FindOrCreateSocialIdentity(d, profile)
+		require.NoError(t, err)
+		require.NotEqual(t, first.UserID, second.UserID)
+		again, err := auth.FindOrCreateSocialIdentity(d, profile)
+		require.NoError(t, err)
+		require.Equal(t, second.ID, again.ID)
+	})
+
+	t.Run("email verification selects the actual mailbox", func(t *testing.T) {
+		app.Conf().Auth.Email.Enabled = true
+		r := fiber.New()
+		r.Use(limiter.ActionLimitMiddleware(app, limiter.ActionLimitConf{}))
+		handler.AuthEmailRegister(app, r)
+		handler.AuthEmailLogin(app, r)
+		first, err := d.NewUser("Reader", "cafe@example.org", "")
+		require.NoError(t, err)
+		const second = "café@example.org"
+		for email, code := range map[string]string{first.Email: "123123", second: "654654"} {
+			require.NoError(t, database.Create(&entity.UserEmailVerify{
+				Email: email, Code: code, ExpiresAt: time.Now().Add(time.Minute),
+			}).Error)
+		}
+		var login handler.ResponseUserLogin
+		registration := handler.RequestAuthEmailRegister{Name: first.Name, Email: second, Password: "password", Code: "654654"}
+		require.NoError(t, json.Unmarshal(flowRequest(t, r, "POST", "/auth/email/register", registration, "", 200), &login))
+		require.Equal(t, second, login.User.Email)
+		require.NotEqual(t, first.ID, login.User.ID)
+		require.Equal(t, login.User.ID, d.FindUser(first.Name, second).ID)
+		users, err := dao.QueryUsersByEmail(d.DB(), second)
+		require.NoError(t, err)
+		require.Len(t, users, 1)
+		require.Empty(t, d.FindUser(first.Name, first.Email).Password)
+		require.NoError(t, json.Unmarshal(flowRequest(t, r, "POST", "/auth/email/login",
+			handler.RequestAuthEmailLogin{Email: first.Email, Code: "123123"}, "", 200), &login))
+		require.Equal(t, first.ID, login.User.ID)
+	})
+
 	t.Run("guest ownership and notification updates", func(t *testing.T) {
 		path := fmt.Sprintf("/comments/%d", parentA.ID)
 		require.Equal(t, 200, guestRequest(t, router, "GET", path, guestA, "", nil).StatusCode)
@@ -361,6 +406,7 @@ func TestDatabaseCompatibility(t *testing.T) {
 		require.NoError(t, err)
 		d.SetCache(dao.NewCacheAdaptor(cached))
 		t.Cleanup(func() { d.SetCache(nil); cached.Close() })
+		app.Conf().Auth.Email.Enabled = true
 		handler.AuthMergeApply(app, router)
 		source, err := d.NewUser("Old profile", "merge@example.org", "")
 		require.NoError(t, err)
@@ -369,9 +415,22 @@ func TestDatabaseCompatibility(t *testing.T) {
 		comment := entity.Comment{Content: "Moved comment", UserID: source.ID, SiteName: site.Name, PageKey: page.Key}
 		require.NoError(t, d.CreateComment(&comment))
 		require.Equal(t, source.ID, d.FindComment(comment.ID).UserID)
-		token, err := common.LoginGetUserToken(source, app.Conf().AppKey, 60)
+		token, err := common.LoginGetUserToken(target, app.Conf().AppKey, 60)
 		require.NoError(t, err)
-		flowRequest(t, router, http.MethodPost, "/auth/merge", handler.RequestAuthDataMergeApply{UserName: target.Name}, token, http.StatusOK)
+		flowRequest(t, router, http.MethodPost, "/auth/merge", mergeRequest(t, d, target), token, http.StatusOK)
 		require.Equal(t, target.ID, d.FindComment(comment.ID).UserID)
+
+		// Repeat the claim with administrator reauthentication under this dialect and table prefix.
+		admin.Password = "compat-admin-password"
+		require.NoError(t, d.UpdateUser(&admin))
+		guest, err := d.NewUser("Admin guest", admin.Email, "")
+		require.NoError(t, err)
+		signedUser, err := d.NewUser("Signed author", admin.Email, "")
+		require.NoError(t, err)
+		signed := entity.Comment{UserID: signedUser.ID, IsVerified: true, Content: "Signed comment"}
+		require.NoError(t, d.CreateComment(&signed))
+		flowRequest(t, router, http.MethodPost, "/auth/merge", handler.RequestAuthDataMergeApply{UserName: admin.Name, Password: admin.Password}, adminToken, http.StatusOK)
+		require.True(t, d.FindUserByID(guest.ID).IsEmpty())
+		require.Equal(t, signedUser.ID, d.FindComment(signed.ID).UserID)
 	})
 }

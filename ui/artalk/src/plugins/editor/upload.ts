@@ -1,6 +1,7 @@
 import type PlugKit from './_kit'
 import EditorPlugin from './_plug'
 import $t from '@/i18n'
+import { userScope } from '@/lib/scope'
 import * as Utils from '@/lib/utils'
 
 /** 允许的图片格式 */
@@ -103,13 +104,9 @@ export default class Upload extends EditorPlugin {
 
   async uploadImg(file: File) {
     if (this.disposed) return
-    const identity = () => {
-      const { name, email } = this.kit.useUser().getData()
-      return JSON.stringify([name, email])
-    }
-    const viewer = identity()
+    const viewer = userScope(this.kit.useUser().getData(), false)
     // Login verification may refresh this viewer's token while retrying upload.
-    const active = () => !this.disposed && viewer === identity()
+    const active = () => !this.disposed && viewer === userScope(this.kit.useUser().getData(), false)
     const fileExt = /[^.]+$/.exec(file.name)
     if (!fileExt || !AllowImgExts.includes(String(fileExt[0]).toLowerCase())) return
 

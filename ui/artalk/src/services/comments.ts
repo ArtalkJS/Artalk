@@ -1,4 +1,5 @@
 import type { ArtalkPlugin, Context, ListData, ListFetchParams } from '@/types'
+import { pageScope, userScope } from '@/lib/scope'
 
 /** Owns list loading, cancellation, and updates to the current view. */
 export class CommentService {
@@ -39,8 +40,7 @@ export class CommentService {
   }
 
   private getIdentity() {
-    const { name, email, token } = this.ctx.getUser().getData()
-    return JSON.stringify([name, email, token])
+    return userScope(this.ctx.getUser().getData())
   }
 
   async load(input: Partial<ListFetchParams> = {}, notify = true): Promise<void> {
@@ -126,13 +126,9 @@ export class CommentService {
 export const CommentsService: ArtalkPlugin = (ctx) => {
   ctx.provide('comments', () => new CommentService(ctx), [] as const)
   // A changed destination or identity invalidates results already in flight.
-  const destination = () => {
-    const { server, site, pageKey } = ctx.getConf()
-    return JSON.stringify([server, site, pageKey])
-  }
-  let previous = destination()
+  let previous = pageScope(ctx.getConf())
   ctx.watchConf(['server', 'site', 'pageKey'], () => {
-    const current = destination()
+    const current = pageScope(ctx.getConf())
     if (previous !== current) {
       ctx.inject('comments').cancel()
       const data = ctx.getData()

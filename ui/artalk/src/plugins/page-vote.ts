@@ -1,5 +1,6 @@
 import type { ArtalkPlugin, ListFetchedArgs } from '@/types'
 import type { Api } from '@/api'
+import { pageScope } from '@/lib/scope'
 import $t from '@/i18n'
 
 interface PageVoteOptions {
@@ -53,15 +54,9 @@ export const PageVoteWidget: ArtalkPlugin = (ctx) => {
     if (conf.pageVote) {
       state = loadOptions(state, options, voteUpHandler, voteDownHandler)
       const current = state
-      const server = ctx.getConf().server
-      const site = ctx.getConf().site
-      const pageKey = ctx.getConf().pageKey
+      const scope = pageScope(conf)
       state.isActive = () =>
-        !ctx.isDestroyed() &&
-        state === current &&
-        ctx.getConf().server === server &&
-        ctx.getConf().site === site &&
-        ctx.getConf().pageKey === pageKey
+        !ctx.isDestroyed() && state === current && pageScope(ctx.getConf()) === scope
       cleanup = () => (state = resetState(state))
     }
   })

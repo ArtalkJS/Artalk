@@ -5,7 +5,6 @@ import * as Ui from '../lib/ui'
 import * as HeightLimit from './height-limit'
 import CommentHTML from './comment.html?raw'
 import loadRenders from './renders'
-import { disposeActions } from './renders/actions'
 import type { CommentNode } from '.'
 
 export default class Render {
@@ -29,6 +28,8 @@ export default class Render {
   public $actions!: HTMLElement
   public voteBtnUp?: ActionBtn
   public voteBtnDown?: ActionBtn
+  /** @internal */
+  public actionBtns: ActionBtn[] = []
 
   private flashTimer?: number
 
@@ -130,7 +131,7 @@ export default class Render {
   /** @internal */
   dispose() {
     window.clearTimeout(this.flashTimer)
-    disposeActions(this)
+    this.actionBtns.splice(0).forEach((btn) => btn.dispose())
   }
 
   /** 获取子评论 Wrap */

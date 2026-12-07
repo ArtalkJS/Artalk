@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { deferred } from './lib/api'
+import { comment, deferred, mockApi } from './lib/api'
+import { CommentNode } from '@/comment'
 import { CheckerLauncher, type CheckerPayload } from '@/components/checker'
 import { LayerManager } from '@/layer'
 import { UserManager } from '@/lib/user'
@@ -249,5 +250,54 @@ describe('owned resources', () => {
     events.on('mounted', late)
     events.trigger('mounted')
     expect(late).not.toHaveBeenCalled()
+  })
+
+  it('disposes comment action timers, handlers, and DOM nodes on rerender and removal', () => {
+    const replyComment = vi.fn()
+    const node = new CommentNode(comment(1), {
+      flatMode: false,
+      vote: true,
+      voteDown: false,
+      uaBadge: false,
+      nestMax: 2,
+      gravatar: { mirror: 'https://example.com/avatar/', params: '' },
+      heightLimit: { content: 0, children: 0, scrollable: false },
+      avatarURLBuilder: undefined,
+      scrollRelativeTo: undefined,
+      dateFormatter: undefined,
+      getApi: mockApi,
+      replyComment,
+      editComment: vi.fn(),
+    })
+    node.render()
+    document.body.append(node.getEl())
+
+    const afterRerenderMsg = vi.fn()
+    const armActions = (after: () => void) => {
+      node.getRender().voteBtnUp!.setMsg('Error', 'atk-btn-error', 2500, after)
+      const buttons = [...node.getEl().querySelectorAll<HTMLElement>('.atk-common-action-btn')]
+      buttons.at(-1)!.click() // Delete confirmation (5000ms)
+      expect(vi.getTimerCount()).toBe(2)
+      return buttons
+    }
+
+    const oldButtons = armActions(afterRerenderMsg)
+    node.render()
+    expect(vi.getTimerCount()).toBe(0)
+    expect(oldButtons.every((btn) => !btn.isConnected && btn.onclick === null)).toBe(true)
+    oldButtons.forEach((btn) => btn.click())
+    expect(replyComment).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(10000)
+    expect(afterRerenderMsg).not.toHaveBeenCalled()
+
+    const afterRemoveMsg = vi.fn()
+    const removedButtons = armActions(afterRemoveMsg)
+    node.remove()
+    expect(vi.getTimerCount()).toBe(0)
+    expect(removedButtons.every((btn) => !btn.isConnected && btn.onclick === null)).toBe(true)
+    removedButtons.forEach((btn) => btn.click())
+    expect(replyComment).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(10000)
+    expect(afterRemoveMsg).not.toHaveBeenCalled()
   })
 })

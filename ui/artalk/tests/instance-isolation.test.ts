@@ -313,6 +313,30 @@ it.each(['link', 'token'] as const)(
   },
 )
 
+it.each(['name', 'email'] as const)(
+  'ignores an in-flight upload after the viewer’s %s changes',
+  async (field) => {
+    const pending = deferred<string>()
+    const upload = vi.fn(() => pending.promise)
+    const artalk = await initialize({ imgUpload: true, imgUploader: upload })
+    const editor = artalk.ctx.inject('editor')
+    const drop = new Event('drop', { bubbles: true, cancelable: true })
+    Object.defineProperty(drop, 'dataTransfer', {
+      value: { files: [new File(['image'], 'image.png')] },
+    })
+    editor.getUI().$textarea.dispatchEvent(drop)
+    await vi.waitFor(() => expect(upload).toHaveBeenCalledTimes(1))
+    artalk.ctx.getUser().update({
+      [field]: field === 'email' ? 'other@example.com' : 'Other Viewer',
+    })
+    editor.setContent('Other viewer draft')
+    pending.resolve('https://example.com/image.png')
+    await pending.promise
+    await Promise.resolve()
+    expect(editor.getContentRaw()).toBe('Other viewer draft')
+  },
+)
+
 describe('Markdown compatibility', () => {
   it('updates UI and legacy plugin translations through the shared locale', async () => {
     const source = mockApi()

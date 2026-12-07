@@ -1,12 +1,8 @@
 import type { ArtalkPlugin } from '@/types'
+import { requestScope } from '@/lib/scope'
 
 export const Notifies: ArtalkPlugin = (ctx) => {
   let generation = 0
-  const scope = () => {
-    const { server, site, pageKey } = ctx.getConf()
-    const { name, email, token } = ctx.getUser().getData()
-    return JSON.stringify([server, site, pageKey, name, email, token])
-  }
   ctx.on('list-fetch', (params) => {
     if (params.offset !== 0) return
     const current = ++generation
@@ -16,8 +12,9 @@ export const Notifies: ArtalkPlugin = (ctx) => {
       ctx.getData().updateNotifies([])
       return
     }
-    const snapshot = scope()
-    const active = () => current === generation && snapshot === scope() && !ctx.isDestroyed()
+    const snapshot = requestScope(ctx)
+    const active = () =>
+      current === generation && snapshot === requestScope(ctx) && !ctx.isDestroyed()
     api.notifies
       .getNotifies(user)
       .then(({ data }) => {

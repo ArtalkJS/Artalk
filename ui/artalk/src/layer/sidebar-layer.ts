@@ -10,6 +10,7 @@ import type {
 } from '@/types'
 import * as Utils from '@/lib/utils'
 import * as Ui from '@/lib/ui'
+import { pageScope, userScope } from '@/lib/scope'
 import type { Api } from '@/api'
 
 export interface SidebarLayerOptions {
@@ -121,11 +122,8 @@ export class SidebarLayer implements ISidebarLayer {
   // --------------------------------------------------
 
   private async authCheck(opts: { onSuccess: () => void }) {
-    const scope = () => {
-      const { server, site, pageKey } = this.opts.getConf().get()
-      const { name, email } = this.opts.getUser().getData()
-      return JSON.stringify([server, site, pageKey, name, email])
-    }
+    const scope = () =>
+      `${pageScope(this.opts.getConf().get())}:${userScope(this.opts.getUser().getData(), false)}`
     const current = scope()
     const token = this.opts.getUser().getData().token
     const active = () => !this.disposed && current === scope()

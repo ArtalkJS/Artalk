@@ -13,6 +13,8 @@ import (
 
 	"github.com/artalkjs/artalk/v2/internal/config"
 	"github.com/lionsoul2014/ip2region/binding/golang/xdb"
+	"go.uber.org/zap"
+	"go.uber.org/zap/zaptest/observer"
 )
 
 // A one-record XDB fixture, generated locally so tests never download a database.
@@ -237,6 +239,10 @@ func TestDatabaseCacheAndLoadRetry(t *testing.T) {
 }
 
 func TestInvalidIPAndAddressFamily(t *testing.T) {
+	core, logs := observer.New(zap.WarnLevel)
+	restore := zap.ReplaceGlobals(zap.New(core))
+	t.Cleanup(restore)
+
 	for _, extension := range []string{".xdb", ".ipdb"} {
 		client := testClient(filepath.Join(t.TempDir(), "missing"+extension), "province", true)
 		for _, ip := range []string{"", " ", "not-an-ip", "1.2.3.999", ", 1.0.1.1"} {
@@ -257,6 +263,9 @@ func TestInvalidIPAndAddressFamily(t *testing.T) {
 				t.Errorf("wrong address family returned %q", got)
 			}
 		}
+	}
+	if entries := logs.All(); len(entries) != 0 {
+		t.Errorf("unexpected warning logs: %v", entries)
 	}
 }
 

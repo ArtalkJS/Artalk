@@ -125,6 +125,8 @@ describe('widget initialization and editor', () => {
     expect(editor.getContentRaw()).toBe('First draft')
     const reloaded = await initialize()
     expect(reloaded.ctx.inject('editor').getContentRaw()).toBe('First draft')
+    reloaded.ctx.inject('editor').setContent('')
+    expect(localStorage.getItem('ArtalkContent:https://example.com:["Test site","/"]')).toBeNull()
     expect((await initialize({ site: 'Another' })).ctx.inject('editor').getContentRaw()).toBe('')
     expect(
       (await initialize({ server: 'https://other.example' })).ctx.inject('editor').getContentRaw(),

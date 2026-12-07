@@ -52,7 +52,9 @@ export default class LocalStorage extends EditorPlugin {
     // Destination changes may reset edit mode before these plugins are replaced.
     if (this.key !== this.getKey()) return
     try {
-      window.localStorage.setItem(this.key, this.kit.useEditor().getContentRaw().trim())
+      const content = this.kit.useEditor().getContentRaw().trim()
+      if (content) window.localStorage.setItem(this.key, content)
+      else window.localStorage.removeItem(this.key)
     } catch {
       // Keep the draft in the editor when storage is unavailable.
     }

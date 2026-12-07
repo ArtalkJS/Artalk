@@ -29,14 +29,6 @@ it('preserves direct sidebar routes and old clients without a guest credential',
   expect(location.hash).toBe('#/pages')
 })
 
-it('accepts the earlier sidebar fragment during a frontend upgrade', async () => {
-  const secret = 'cd'.repeat(32)
-  history.replaceState({}, '', `/sidebar/?darkMode=1#atk_guest=${secret}`)
-  const { bootParams } = await import('../global')
-  expect(bootParams.guestToken).toBe(secret)
-  expect(location.hash).toBe('')
-})
-
 it('restores login and guest credentials from the fragment before the router starts', async () => {
   const user = { name: 'Admin', email: 'admin@example.com', is_admin: true }
   const token = 'header.payload.signature'

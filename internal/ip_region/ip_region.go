@@ -37,6 +37,7 @@ func (ipRegion *IPRegion) IP2Region(ip string) string {
 
 	region, err := ipRegion.search(ip)
 	if err != nil {
+		// XDB reports IPv4/IPv6 database mismatches as "invalid ip address(...)".
 		if !strings.HasPrefix(err.Error(), "invalid ip address") &&
 			!errors.Is(err, ipdb.ErrNoSupportIPv4) && !errors.Is(err, ipdb.ErrNoSupportIPv6) &&
 			!errors.Is(err, ipdb.ErrDataNotExists) {

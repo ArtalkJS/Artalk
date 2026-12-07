@@ -34,9 +34,12 @@ type Comment struct {
 	RootID uint `gorm:"index"` // Root Node ID (can be derived from `Rid`)
 
 	// Annotation anchor (W3C TextQuoteSelector). Empty means a normal page comment.
-	AnchorExact    string `gorm:"type:text;not null;default:''"`
-	AnchorPrefix   string `gorm:"type:text;not null;default:''"`
-	AnchorSuffix   string `gorm:"type:text;not null;default:''"`
+	//
+	// MySQL rejects literal defaults on TEXT columns, so these stay nullable:
+	// legacy rows read back as "" and new rows always store "" explicitly.
+	AnchorExact    string `gorm:"type:text"`
+	AnchorPrefix   string `gorm:"type:text"`
+	AnchorSuffix   string `gorm:"type:text"`
 	AnchorStart    int    `gorm:"not null;default:-1"`
 	AnchorEnd      int    `gorm:"not null;default:-1"`
 	AnchorSection  string `gorm:"size:255;not null;default:''"`

@@ -44,7 +44,7 @@ func TestDatabaseConfigurationFailures(t *testing.T) {
 		{Type: config.TypeSQLite, Dsn: filepath.Join(blocked, "db.sqlite")},
 		{Type: config.TypeMySql, Dsn: "invalid-dsn"},
 		{Type: config.TypePostgreSQL, Dsn: "postgres://[invalid"},
-		{Type: config.TypeMSSQL, Dsn: "sqlserver://[invalid"},
+		{Type: "mssql", Dsn: "sqlserver://localhost:1433?database=artalk"},
 		{Type: config.TypeMySql, Dsn: "unused", ServerCaPath: "missing.pem"},
 	} {
 		_, err := NewDB(conf)

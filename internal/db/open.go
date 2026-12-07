@@ -13,7 +13,6 @@ import (
 	"github.com/libtnb/sqlite"
 	"gorm.io/driver/mysql"
 	"gorm.io/driver/postgres"
-	"gorm.io/driver/sqlserver"
 	"gorm.io/gorm"
 )
 
@@ -88,8 +87,4 @@ func OpenPostgreSQL(dsn string, gormConfig *gorm.Config) (*gorm.DB, error) {
 		// disable it when `PrepareStmt` is false by following code:
 		PreferSimpleProtocol: !gormConfig.PrepareStmt,
 	}), gormConfig)
-}
-
-func OpenSqlServer(dsn string, gormConfig *gorm.Config) (*gorm.DB, error) {
-	return gorm.Open(sqlserver.Open(dsn), gormConfig)
 }

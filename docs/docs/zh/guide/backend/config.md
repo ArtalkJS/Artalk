@@ -54,7 +54,7 @@ locale: zh-CN
 
 ## 数据库 `db`
 
-Artalk 支持连接多种数据库，支持 SQLite、MySQL、PostgreSQL、SQL Server 配置如下：
+Artalk 支持连接多种数据库，支持 SQLite、MySQL、PostgreSQL，配置如下：
 
 #### SQLite
 
@@ -66,13 +66,13 @@ db:
   file: ./data/artalk.db
 ```
 
-#### MySQL / PostgreSQL / SQL Server
+#### MySQL / PostgreSQL
 
 修改 `type` 为你的数据库类型：
 
 ```yaml
 db:
-  type: mysql # sqlite, mysql, pgsql, mssql
+  type: mysql # sqlite, mysql, pgsql
   name: artalk # 数据库名
   host: localhost # 地址
   port: 3306 # 端口

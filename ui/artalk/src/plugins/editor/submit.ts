@@ -3,6 +3,7 @@ import type PlugKit from './_kit'
 import SubmitAddPreset from './submit-add'
 import Upload from './upload'
 import $t from '@/i18n'
+import { pageScope, userScope } from '@/lib/scope'
 import type { CommentData } from '@/types'
 
 interface CustomSubmit {
@@ -90,10 +91,8 @@ export default class Submit extends EditorPlugin {
   }
 
   private getScope() {
-    const { server, site, pageKey } = this.kit.useConf()
     // A login challenge can refresh the token while retrying this submission.
     // The viewer's name and email, rather than that token, identify the draft.
-    const { name, email } = this.kit.useUser().getData()
-    return JSON.stringify([server, site, pageKey, name, email])
+    return `${pageScope(this.kit.useConf())}:${userScope(this.kit.useUser().getData(), false)}`
   }
 }

@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"net"
-	"strings"
 	"sync"
 
 	"github.com/artalkjs/artalk/v2/internal/config"
@@ -37,8 +36,7 @@ func (ipRegion *IPRegion) IP2Region(ip string) string {
 
 	region, err := ipRegion.search(ip)
 	if err != nil {
-		if !strings.HasPrefix(err.Error(), "invalid ip address") &&
-			!errors.Is(err, ipdb.ErrNoSupportIPv4) && !errors.Is(err, ipdb.ErrNoSupportIPv6) &&
+		if !errors.Is(err, ipdb.ErrNoSupportIPv4) && !errors.Is(err, ipdb.ErrNoSupportIPv6) &&
 			!errors.Is(err, ipdb.ErrDataNotExists) {
 			log.Warnf("[IP2Region] %q: %v", ipRegion.conf.DBPath, err)
 		}

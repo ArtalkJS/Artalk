@@ -1,4 +1,5 @@
 import type { ArtalkPlugin } from '@/types'
+import { userScope } from '@/lib/scope'
 
 export const GotoFocus: ArtalkPlugin = (ctx) => {
   const list = ctx.inject('list')
@@ -13,12 +14,11 @@ export const GotoFocus: ArtalkPlugin = (ctx) => {
   ctx.on('list-goto', async (commentID) => {
     cancel()
     const controller = (request = new AbortController())
-    const identity = () => {
-      const { name, email, token } = ctx.getUser().getData()
-      return JSON.stringify([name, email, token])
-    }
-    const viewer = identity()
-    const active = () => !controller.signal.aborted && !ctx.isDestroyed() && identity() === viewer
+    const viewer = userScope(ctx.getUser().getData())
+    const active = () =>
+      !controller.signal.aborted &&
+      !ctx.isDestroyed() &&
+      userScope(ctx.getUser().getData()) === viewer
     try {
       let comment = ctx.getCommentNodes().find((c) => c.getID() === commentID)
       if (!comment) {

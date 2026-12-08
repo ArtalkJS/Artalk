@@ -1,5 +1,6 @@
 import type { ArtalkPlugin } from '@/types'
 import { CheckerLauncher } from '@/components/checker'
+import { userScope } from '@/lib/scope'
 
 export const CheckersService: ArtalkPlugin = (ctx) => {
   ctx.provide(
@@ -20,13 +21,9 @@ export const CheckersService: ArtalkPlugin = (ctx) => {
         if (server !== conf.server) checkers.cancelAll()
         server = conf.server
       })
-      const identity = () => {
-        const { name, email, token } = user.getData()
-        return JSON.stringify([name, email, token])
-      }
-      let viewer = identity()
+      let viewer = userScope(user.getData())
       ctx.on('user-changed', () => {
-        const current = identity()
+        const current = userScope(user.getData())
         if (viewer !== current) checkers.cancelAll()
         viewer = current
       })

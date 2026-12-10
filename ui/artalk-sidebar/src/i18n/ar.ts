@@ -34,7 +34,7 @@ export const ar: MessageSchema = {
   cancel: 'إلغاء',
   back: 'رجوع',
   cacheClear: 'مسح ذاكرة التخزين المؤقت',
-  cacheWarm: 'تهيئة ذاكرة التخزين المؤقت',
+  cacheWarm: 'تسخين ذاكرة التخزين المؤقت',
   editTitle: 'تعديل العنوان',
   switchKey: 'تغيير المفتاح',
   commentAllowAll: 'التعليق متاح للجميع',

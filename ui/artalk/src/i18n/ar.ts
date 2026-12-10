@@ -18,7 +18,7 @@ export default defineLocaleExternal(
     uploadImage: 'رفع صورة',
     uploadPending: 'يرجى الانتظار حتى يكتمل رفع الصورة.',
     uploadFail: 'فشل الرفع',
-    commentFail: 'فشل إرسال التعليق',
+    commentFail: 'تعذّر إرسال التعليق',
     restoredMsg: 'تمت استعادة المحتوى',
     onlyAdminCanReply: 'الرد متاح للمسؤول فقط',
     uploadLoginMsg: 'يرجى إدخال اسمك وبريدك الإلكتروني لرفع الصور',
@@ -94,7 +94,7 @@ export default defineLocaleExternal(
     skipVerify: 'تخطي التحقق',
     logoutConfirm: 'هل تريد تسجيل الخروج؟',
     accountMergeNotice:
-      'تحقّق من بريدك الإلكتروني لإضافة تعليقاتك وإشعاراتك وتصويتاتك كزائر إلى حسابك.',
+      'تحقّق من بريدك الإلكتروني لإضافة تعليقاتك وإشعاراتك وأصواتك كزائر إلى حسابك.',
     accountMergeSelectOne: 'يرجى اختيار الحساب الذي تريد دمج جميع البيانات فيه.',
     accountMergeConfirm: 'سيتم دمج جميع البيانات في حساب واحد، ومعرّفه {id}.',
     dismiss: 'إغلاق',

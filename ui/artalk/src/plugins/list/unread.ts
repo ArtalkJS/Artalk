@@ -1,4 +1,5 @@
 import type { ArtalkPlugin } from '@/types'
+import { requestScope } from '@/lib/scope'
 import * as Utils from '@/lib/utils'
 
 export const Unread: ArtalkPlugin = (ctx) => {
@@ -29,13 +30,8 @@ export const Unread: ArtalkPlugin = (ctx) => {
   ctx.on('list-goto', (commentID) => {
     const notifyKey = Utils.getQueryParam('atk_notify_key')
     if (notifyKey) {
-      const scope = () => {
-        const { server, site, pageKey } = ctx.getConf()
-        const { name, email, token } = ctx.getUser().getData()
-        return JSON.stringify([server, site, pageKey, name, email, token])
-      }
-      const snapshot = scope()
-      const active = () => !ctx.isDestroyed() && scope() === snapshot
+      const snapshot = requestScope(ctx)
+      const active = () => !ctx.isDestroyed() && requestScope(ctx) === snapshot
       // mark as read
       ctx
         .getApi()

@@ -63,19 +63,6 @@ func TestGetDsnByConf(t *testing.T) {
 			},
 			expected: "user:password@tcp(db.example.internal:3306)/dbname?charset=utf8&parseTime=True&loc=Local&tls=cloudsql",
 		},
-		{
-			name: "SQL Server configuration",
-			conf: config.DBConf{
-				Type:     config.TypeMSSQL,
-				Host:     "localhost",
-				User:     "user",
-				Password: "password",
-				Name:     "dbname",
-				Port:     3306,
-				Charset:  "utf8",
-			},
-			expected: "sqlserver://user:password@localhost:3306?database=dbname",
-		},
 	}
 
 	for _, tc := range testCases {

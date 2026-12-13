@@ -1,4 +1,5 @@
 import type { Context as IContext, ArtalkPlugin, PageData } from '@/types'
+import { pageScope } from '@/lib/scope'
 
 export const WithEditor: ArtalkPlugin = (ctx) => {
   const list = ctx.inject('list')
@@ -47,12 +48,8 @@ export const WithEditor: ArtalkPlugin = (ctx) => {
 
 /** 管理员设置页面信息 */
 function adminPageEditSave(ctx: IContext, page: PageData) {
-  const destination = () => {
-    const { server, site, pageKey } = ctx.getConf()
-    return JSON.stringify([server, site, pageKey])
-  }
-  const current = destination()
-  const active = () => !ctx.isDestroyed() && destination() === current
+  const current = pageScope(ctx.getConf())
+  const active = () => !ctx.isDestroyed() && pageScope(ctx.getConf()) === current
   ctx.editorShowLoading()
   ctx
     .getApi()

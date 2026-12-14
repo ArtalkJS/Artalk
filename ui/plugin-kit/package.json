@@ -53,13 +53,14 @@
     "client.d.cts"
   ],
   "dependencies": {
-    "@microsoft/api-extractor": "^7.58.12",
+    "@microsoft/api-extractor": "^7.61.0",
     "picocolors": "^1.1.1"
   },
   "devDependencies": {
     "artalk": "workspace:^",
-    "tsdown": "^0.22.13",
-    "vite": "^8.1.5"
+    "tsdown": "^0.22.14",
+    "typescript": "6.0.3",
+    "vite": "^8.4.3"
   },
   "peerDependencies": {
     "artalk": "^2.10.0",

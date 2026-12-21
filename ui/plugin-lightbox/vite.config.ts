@@ -5,7 +5,7 @@ import { ViteArtalkPluginKit } from '@artalk/plugin-kit'
 export default defineConfig({
   build: {
     rollupOptions: {
-      external: ['lightgallery', 'lightbox2', 'photoswipe', 'fancybox'],
+      external: ['lightgallery', 'lightbox2', 'photoswipe', 'fancybox', '@fancyapps/ui'],
       output: {
         dynamicImportInCjs: false,
       },

@@ -26,7 +26,7 @@ cd Artalk
 
 - [Node.js](https://nodejs.org/en/) (>= 22.19.0)
 - [PNPM](https://pnpm.io/) (>= 10.33.2)
-- [Go](https://golang.org/) (>= 1.26)
+- [Go](https://golang.org/) (>= 1.27)
 - [Docker](https://www.docker.com/) (>= 20.10.0)（可选）
 - [Docker Compose](https://docs.docker.com/compose/) (>= 1.29.0)（可选）
 

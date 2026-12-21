@@ -1,6 +1,6 @@
 module github.com/artalkjs/artalk/v2
 
-go 1.26.12
+go 1.27.5
 
 require (
 	github.com/adrg/xdg v0.5.3

@@ -15,9 +15,14 @@ updates:
       prefix: "chore(deps/go): "
     groups:
       deps:
+        applies-to: version-updates
         patterns:
           - "*"
-    open-pull-requests-limit: 15
+      security-deps:
+        applies-to: security-updates
+        patterns:
+          - "*"
+    open-pull-requests-limit: 2
 
   - package-ecosystem: npm
     # setup only for whole workspace to fix issues with package.lock,
@@ -30,11 +35,15 @@ updates:
     commit-message:
       prefix: "chore(deps/ui): "
     groups:
-      prod-deps:
-        dependency-type: production
-      dev-deps:
-        dependency-type: development
-    open-pull-requests-limit: 15
+      deps:
+        applies-to: version-updates
+        patterns:
+          - "*"
+      security-deps:
+        applies-to: security-updates
+        patterns:
+          - "*"
+    open-pull-requests-limit: 2
     versioning-strategy: increase
 
   - package-ecosystem: docker
@@ -47,9 +56,14 @@ updates:
       prefix: "chore(deps/docker): "
     groups:
       deps:
+        applies-to: version-updates
         patterns:
           - "*"
-    open-pull-requests-limit: 15
+      security-deps:
+        applies-to: security-updates
+        patterns:
+          - "*"
+    open-pull-requests-limit: 2
 
   - package-ecosystem: github-actions
     directory: /.github/workflows
@@ -61,6 +75,11 @@ updates:
       prefix: "chore(deps/ci): "
     groups:
       deps:
+        applies-to: version-updates
         patterns:
           - "*"
-    open-pull-requests-limit: 15
+      security-deps:
+        applies-to: security-updates
+        patterns:
+          - "*"
+    open-pull-requests-limit: 2

@@ -16,4 +16,6 @@ Artalk 使用 Google AdSense 获取项目维护收入。启用广告后，Google
 
 当页面显示同意提示时，你可以接受、拒绝或逐项设置。之后可以通过 Google 在页底显示的隐私设置链接更改选择。你也可以在 [我的广告中心](https://myadcenter.google.com/) 管理 Google 个性化广告偏好，或在 [YourAdChoices](https://optout.aboutads.info/) 管理第三方广告偏好。
 
+部分中文页面还会展示标注为「广告」的静态推广链接；此类链接不加载第三方追踪脚本，仅在你主动点击跳转后适用目标网站的隐私政策。
+
 如有与本站隐私相关的问题，请联系 [artalkjs@gmail.com](mailto:artalkjs@gmail.com)。

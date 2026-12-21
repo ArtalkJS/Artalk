@@ -14,7 +14,8 @@ export function getFileName(name: string, format: string) {
   return `${name}.${format}.js`
 }
 
-const name = process.env.ARTALK_LITE ? 'ArtalkLite' : 'Artalk'
+const isLite = Boolean(process.env.ARTALK_LITE)
+const name = isLite ? 'ArtalkLite' : 'Artalk'
 
 export default defineConfig({
   root: __dirname,
@@ -23,7 +24,7 @@ export default defineConfig({
     outDir: resolve(__dirname, 'dist'),
     minify: 'terser',
     sourcemap: true,
-    emptyOutDir: name === 'Artalk', // wait for https://github.com/qmhc/vite-plugin-dts/pull/291
+    emptyOutDir: !isLite, // wait for https://github.com/qmhc/vite-plugin-dts/pull/291
     lib: {
       name: 'Artalk',
       fileName: (format: string) => getFileName(name, format),
@@ -31,14 +32,14 @@ export default defineConfig({
       formats: ['es', 'umd', 'cjs', 'iife'],
     },
     rollupOptions: {
-      external: name === 'ArtalkLite' ? ['marked'] : [],
+      external: [],
+      treeshake: isLite
+        ? {
+            moduleSideEffects: (id) => /\.s?css(\?|$)/.test(id),
+          }
+        : undefined,
       output: {
-        globals:
-          name === 'ArtalkLite'
-            ? {
-                marked: 'marked',
-              }
-            : {},
+        globals: {},
         assetFileNames: (assetInfo) =>
           /\.css$/.test(assetInfo.names?.[0] ?? '') ? `${name}.css` : '[name].[ext]',
         // @see https://github.com/rollup/rollup/issues/587
@@ -64,7 +65,7 @@ export default defineConfig({
     },
   },
   define: {
-    ARTALK_LITE: false,
+    ARTALK_LITE: isLite,
   },
   plugins: [
     {
@@ -78,7 +79,7 @@ export default defineConfig({
       apply: 'serve',
     },
     // @see https://github.com/qmhc/vite-plugin-dts
-    name === 'Artalk'
+    !isLite
       ? dts({
           include: ['src'],
           exclude: ['src/**/*.{spec,test}.ts', 'dist'],

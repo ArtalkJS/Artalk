@@ -237,6 +237,7 @@ export default class CommentNode {
 
   /** 获取用户 UserAgent 信息 */
   public getUserUA() {
+    if (ARTALK_LITE) return { browser: '', os: '' }
     const info = UADetect(this.data.ua)
     return {
       browser: `${info.browser} ${info.version}`,

@@ -1,6 +1,6 @@
 {
   "name": "@artalk/plugin-lightbox",
-  "version": "0.2.5",
+  "version": "0.3.0",
   "minAppVersion": "2.9.1",
   "license": "MIT",
   "description": "The image lightbox plugin for artalk",
@@ -37,12 +37,16 @@
   },
   "peerDependencies": {
     "artalk": "^2.9.1",
+    "@fancyapps/ui": ">=4.0.0 <7.0.0",
     "fancybox": "^3.0.1",
     "lightbox2": "^2.12.0",
     "lightgallery": "^2.9.0",
     "photoswipe": "^5.4.4"
   },
   "peerDependenciesMeta": {
+    "@fancyapps/ui": {
+      "optional": true
+    },
     "lightgallery": {
       "optional": true
     },

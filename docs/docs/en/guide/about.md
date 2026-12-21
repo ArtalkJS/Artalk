@@ -1,3 +1,3 @@
 # About Us
 
-【TODO】
+To be added.

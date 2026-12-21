@@ -38,15 +38,6 @@ func getDsnByConf(conf config.DBConf) string {
 			conf.Charset,
 			tlsMode,
 		)
-
-	case config.TypeMSSQL:
-		dsn = fmt.Sprintf("sqlserver://%s:%s@%s:%d?database=%s",
-			conf.User,
-			conf.Password,
-			conf.Host,
-			conf.Port,
-			conf.Name,
-		)
 	}
 
 	return dsn

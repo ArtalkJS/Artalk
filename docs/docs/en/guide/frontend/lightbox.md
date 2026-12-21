@@ -1,10 +1,10 @@
 # Image Lightbox
 
-The Artalk Image Lightbox plugin seamlessly integrates your website's **existing image lightbox** functionality into Artalk.
+The Artalk Image Lightbox plugin integrates your website's existing image lightbox into Artalk automatically.
 
 ## Browser Environment
 
-In a browser environment, blog themes typically come with an image lightbox. The plugin will automatically detect the lightbox library in the `window` global object and integrate it into Artalk without additional configuration.
+In a browser environment, blog themes often include an image lightbox. The plugin detects the lightbox library on the global `window` object and connects it to Artalk with no extra configuration.
 
 ```html
 <!-- 1. Include the image lightbox dependency, such as LightGallery (usually provided by the blog theme, no need to re-include) -->
@@ -18,7 +18,7 @@ In a browser environment, blog themes typically come with an image lightbox. The
 <script src="https://unpkg.com/@artalk/plugin-lightbox/dist/artalk-plugin-lightbox.js"></script>
 ```
 
-If necessary, you can configure the lightbox library with the global variable `ATK_LIGHTBOX_CONF`:
+If you need extra lightbox configuration, set the global variable `ATK_LIGHTBOX_CONF`:
 
 ```html
 <script>
@@ -39,7 +39,7 @@ Install the image lightbox plugin:
 pnpm add @artalk/plugin-lightbox
 ```
 
-Configure the plugin and dynamically import the lightbox library using `import`:
+Register the plugin and import your lightbox library with `import`:
 
 ::: code-group
 
@@ -87,22 +87,18 @@ Artalk.use(ArtalkLightboxPlugin, {
 ```ts [FancyBox]
 import Artalk from 'artalk'
 import { ArtalkLightboxPlugin } from '@artalk/plugin-lightbox'
-import 'fancybox/dist/css/jquery.fancybox.css'
-import jQuery from 'jquery'
-
-window.$ = jQuery
+import '@fancyapps/ui/dist/fancybox/fancybox.css'
 
 Artalk.use(ArtalkLightboxPlugin, {
   fancyBox: {
-    // @ts-ignore
-    lib: () => import('fancybox'),
+    lib: () => import('@fancyapps/ui'),
   },
 })
 ```
 
 :::
 
-In a Node environment, if additional configuration for the lightbox library is required, it can be done through the `config` option:
+In a Node environment, pass extra lightbox configuration through the `config` option:
 
 ```ts
 Artalk.use(ArtalkLightboxPlugin, {
@@ -116,6 +112,6 @@ Artalk.use(ArtalkLightboxPlugin, {
 
 ---
 
-Currently, the following libraries are supported for automatic integration: [LightGallery](https://github.com/sachinchoolur/lightGallery) • [FancyBox](https://github.com/fancyapps/fancybox) • [lightbox2](https://github.com/lokesh/lightbox2) • [PhotoSwipe](https://photoswipe.com/)
+Supported libraries for automatic integration: [LightGallery](https://github.com/sachinchoolur/lightGallery), [Fancybox (@fancyapps/ui)](https://github.com/fancyapps/ui), [lightbox2](https://github.com/lokesh/lightbox2), and [PhotoSwipe](https://photoswipe.com/).
 
-Some lightbox libraries are not yet supported. Contributions are welcome 😉: [@artalk/plugin-lightbox](https://github.com/ArtalkJS/Artalk/blob/master/ui/plugin-lightbox/src/main.ts).
+Some lightbox libraries are not supported yet. Pull requests are welcome at [@artalk/plugin-lightbox](https://github.com/ArtalkJS/Artalk/blob/master/ui/plugin-lightbox/src/main.ts).

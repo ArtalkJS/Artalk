@@ -1,21 +1,21 @@
-# Resolve Relative Path
+# Relative Paths
 
-Artalk supports parsing relative paths, allowing you to configure it on the frontend as follows:
+Artalk can resolve relative paths for `pageKey`. Pass a relative path in the Artalk client configuration:
 
 ```js
 Artalk.init({
   site: 'Example Site', // Your site name
-  pageKey: '/relative-path/xx.html', // Using relative path
+  pageKey: '/relative-path/xx.html', // Relative path
 })
 ```
 
-Using relative paths is recommended because it facilitates future "site migration" needs.
+Use relative paths so that you can change your site domain later without migrating comment keys.
 
-Next, in the sidebar, navigate to "Dashboard" - "Site", find "Example Site", and modify the site URL.
+Next, open [Dashboard](../frontend/sidebar.md#dashboard) > Site in the sidebar, select `Example Site`, and set the site URL.
 
 ![](/images/relative-path/1.png)
 
-Afterward, all relative paths will be "based on this site URL". For example:
+Artalk resolves every relative `pageKey` against that site URL:
 
 ```bash
 "/relative-path/xx.html"
@@ -23,31 +23,31 @@ Afterward, all relative paths will be "based on this site URL". For example:
 "https://set-example-site-url.xxx/relative-path/xx.html"
 ```
 
-## Uses of Resolved URLs
+## Where Resolved URLs Are Used
 
-The site URL + page relative path will be used for:
+Artalk combines the site URL and relative `pageKey` for:
 
-- **Email notifications** containing links to reply to comments
-- **Sidebar** quick jumps to specific comments
-- **Dashboard** page management to open pages
-- **Fetching page titles** and other information
+- Reply links in email notifications
+- Comment jump links in the sidebar
+- Page links in Dashboard page management
+- Automatic page title fetching
 
-## Configuring Multiple Site URLs
+## Multiple Site URLs
 
-You might need to configure multiple URLs for a site to allow referer and cross-origin requests.
+You can set multiple URLs for one site to allow trusted referer origins and cross-origin requests.
 
-In "Dashboard" - "Site", you can modify the site URL to support adding multiple URLs by separating each URL with a comma `,`.
+In [Dashboard](../frontend/sidebar.md#dashboard) > Site, separate multiple URLs with commas `,`.
 
-**When a site has multiple URLs**, the "relative path" will be based on the "first" URL in the list.
+When a site has multiple URLs, Artalk resolves relative paths against the first URL in the list.
 
-## Using Absolute Paths
+## Absolute Paths
 
-As opposed to using relative paths, you can use absolute paths. For example, configure the frontend like this:
+You can also pass a full URL in `pageKey`:
 
 ```js
 Artalk.init({
-  pageKey: 'https://your_domain.com/relative-path/xx.html', // Using absolute path
+  pageKey: 'https://your_domain.com/relative-path/xx.html', // Absolute URL
 })
 ```
 
-In this case, the backend will not resolve this address. The absolute path specified in `pageKey` will be directly used for locating the page in emails, sidebar, etc.
+When `pageKey` is an absolute URL, the Artalk server does not modify it and uses it directly in emails, the sidebar, and page links.

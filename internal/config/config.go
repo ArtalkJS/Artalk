@@ -247,7 +247,6 @@ const (
 	TypeMySql      DBType = "mysql"
 	TypeSQLite     DBType = "sqlite"
 	TypePostgreSQL DBType = "pgsql"
-	TypeMSSQL      DBType = "mssql"
 )
 
 type CacheType string

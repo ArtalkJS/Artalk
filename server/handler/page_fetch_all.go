@@ -35,7 +35,7 @@ func PageFetchAll(app *core.App, router fiber.Router) {
 		// Reserve the task before starting the goroutine, so simultaneous requests
 		// cannot launch duplicate batches. Status readers share the same lock.
 		if !allPageFetch.start() {
-			return common.RespError(c, 400, i18n.T("Task in progress, please wait a moment"))
+			return common.RespError(c, 400, i18n.T("Task is in progress. Wait a moment."))
 		}
 
 		// Start the async task

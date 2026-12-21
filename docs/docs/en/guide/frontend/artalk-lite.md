@@ -1,12 +1,11 @@
-# ArtalkLite Overview
+# ArtalkLite
 
-ArtalkLite is a simplified version of Artalk, with the following differences compared to the standard version:
+ArtalkLite is a smaller build of the Artalk client with these differences from the standard build:
 
-- Smaller size and more streamlined.
-- Emojis, voting, and UA badges are disabled by default.
-- Removed the dependency on marked, but supports basic Markdown syntax.
+- Smaller bundle with zero third-party dependencies, rendering comments as plain text only (no Markdown parsing).
+- Removes emoticons, image upload, editor preview, and User-Agent badges, with voting disabled by default.
 
-ArtalkLite is released alongside the standard version. You can obtain it by modifying the file name in the CDN address to ArtalkLite:
+ArtalkLite ships alongside the standard build. To load it from a CDN, change the filename in the CDN URL to `ArtalkLite`:
 
 ```
 https://unpkg.com/artalk@:ArtalkVersion:/dist/ArtalkLite.js

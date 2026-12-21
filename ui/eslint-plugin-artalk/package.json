@@ -34,12 +34,13 @@
     "test:attw": "pnpx @arethetypeswrong/cli@0.18.5 --pack ."
   },
   "dependencies": {
-    "@typescript-eslint/utils": "^8.65.0"
+    "@typescript-eslint/utils": "^8.75.0"
   },
   "devDependencies": {
-    "@typescript-eslint/rule-tester": "^8.65.0",
-    "eslint": "^10.7.0",
-    "tsdown": "^0.22.13"
+    "@typescript-eslint/rule-tester": "^8.75.0",
+    "eslint": "^10.17.0",
+    "tsdown": "^0.22.14",
+    "typescript": "6.0.3"
   },
   "peerDependencies": {
     "eslint": ">=9"

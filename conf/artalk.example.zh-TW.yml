@@ -10,7 +10,7 @@ app_key: ""
 # 偵錯模式
 debug: false
 
-# 語言 ["en", "zh-CN", "zh-TW", "ja", "fr", "ko", "ru", "tr", "pt-PT"]
+# 語言 ["en", "zh-CN", "zh-TW", "ja", "fr", "ko", "ru", "tr", "pt-PT", "ar"]
 locale: zh-TW
 
 # 時區
@@ -27,7 +27,7 @@ login_timeout: 259200
 
 # 資料庫
 db:
-  # 資料庫類型 ["sqlite", "mysql", "pgsql", "mssql"]
+  # 資料庫類型 ["sqlite", "mysql", "pgsql"]
   type: sqlite
   # 資料庫文件 (僅 SQLite 資料庫需填寫)
   file: ./data/artalk.db

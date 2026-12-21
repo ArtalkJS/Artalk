@@ -13,7 +13,7 @@ import (
 func GetLimiter(c *fiber.Ctx) (lmt *limiter.Limiter, err error) {
 	l, ok := c.Locals("limiter").(*limiter.Limiter)
 	if l == nil || !ok {
-		return nil, RespError(c, 500, "limiter is not initialize, but middleware is used")
+		return nil, RespError(c, 500, "Rate limiter is not initialized")
 	}
 	return l, nil
 }
@@ -76,7 +76,7 @@ func LimiterGuard(app *core.App, handler fiber.Handler) fiber.Handler {
 				respData["iframe"] = true
 			}
 
-			return RespError(c, 403, i18n.T("Captcha required"), respData)
+			return RespError(c, 403, i18n.T("CAPTCHA is required"), respData)
 		}
 	}
 }

@@ -2,7 +2,7 @@
 
 ## Caddy
 
-**/etc/caddy/Caddyfile**
+Edit `/etc/caddy/Caddyfile`:
 
 ```nginx
 artalk.your_domain.com {
@@ -14,7 +14,7 @@ artalk.your_domain.com {
 }
 ```
 
-Reload the Caddy configuration:
+Reload Caddy:
 
 ```sh
 sudo systemctl reload caddy
@@ -22,20 +22,18 @@ sudo systemctl reload caddy
 
 ## Nginx
 
-Assumptions:
+This example uses Ubuntu 20.04 with these values:
 
-- The domain you want to bind is: `artalk.your_domain.com`
-- Artalk local address: `http://localhost:23366`
+- Public domain: `artalk.your_domain.com`
+- Local Artalk server address: `http://localhost:23366`
 
-For Ubuntu 20.04:
-
-Create the site configuration file:
+1. Create a site configuration file:
 
 ```bash
 sudo vim /etc/nginx/sites-available/artalk.your_domain.com
 ```
 
-Edit the reverse proxy configuration file:
+2. Add this reverse proxy configuration:
 
 ```nginx
 server {
@@ -54,41 +52,39 @@ server {
 }
 ```
 
-Create a symbolic link to enable the site:
+3. Enable the site with a symbolic link:
 
 ```bash
 sudo ln -s /etc/nginx/sites-available/artalk.your_domain.com /etc/nginx/sites-enabled/
 ```
 
-Check if the configuration file is valid:
+4. Make sure that the Nginx configuration is valid:
 
 ```bash
 sudo nginx -t
 ```
 
-If the configuration is correct, restart Nginx:
+5. If the test passes, restart Nginx:
 
 ```bash
 sudo systemctl restart nginx
 ```
 
-Configure the frontend:
+6. Set the Artalk client to use your domain:
 
 ```js
 Artalk.init({ server: 'http://artalk.your_domain.com' })
 ```
 
 ::: tip
-You can also add a layer of CDN and SSL.
+You can add HTTPS and a CDN in front of the reverse proxy.
 
-Pay attention to the configuration file permissions and the accessibility of the reverse proxy target URL.
-
-Especially if Artalk is running inside a Docker container, make sure the IP and port can be accessed by Nginx.
+Make sure that Nginx has permission to read the configuration file and can reach the Artalk server address. If Artalk runs in Docker, make sure that the mapped IP and port are reachable from Nginx.
 :::
 
 ## Apache
 
-You need to enable the reverse proxy module `mod_proxy.c`
+Enable the `mod_proxy.c` module, then add this virtual host configuration:
 
 ```apache
 <VirtualHost *:80>
@@ -108,16 +104,17 @@ You need to enable the reverse proxy module `mod_proxy.c`
 </VirtualHost>
 ```
 
-## BaoTa Panel (宝塔面板)
+## BT Panel
 
-First, create a site (e.g., `artalk.your_domain.com`), then click the site "Settings":
+1. Create a website in BT Panel, for example `artalk.your_domain.com`, and click Settings:
 
 ![](/images/baota-proxy/1.png)
 
-Open the "Reverse Proxy" tab, click "Add Reverse Proxy", fill in the "Target URL" with `http://localhost:port` (where the port corresponds to the Artalk port), and fill in the "Send Domain" with `$host`, as shown in the figure:
+2. Open the Reverse Proxy tab and click Add Reverse Proxy.
+3. Set Target URL to `http://localhost:<port>` (matching your Artalk port) and set Send Domain to `$host`:
 
 ![](/images/baota-proxy/2.png)
 
-## Getting the Accurate IP Address
+## Real Client IP Address
 
-When using a reverse proxy server, you need to configure the proxy headers to get the user's accurate IP address. Refer to the [IP Region](../frontend/ip-region.md#获取准确的-ip-地址) documentation for more details.
+When Artalk runs behind a reverse proxy, configure proxy headers so that Artalk records the real visitor IP address. Read [IP Region](../frontend/ip-region.md#obtaining-the-correct-ip-address) for setup details.

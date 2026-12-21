@@ -87,15 +87,11 @@ Artalk.use(ArtalkLightboxPlugin, {
 ```ts [FancyBox]
 import Artalk from 'artalk'
 import { ArtalkLightboxPlugin } from '@artalk/plugin-lightbox'
-import 'fancybox/dist/css/jquery.fancybox.css'
-import jQuery from 'jquery'
-
-window.$ = jQuery
+import '@fancyapps/ui/dist/fancybox/fancybox.css'
 
 Artalk.use(ArtalkLightboxPlugin, {
   fancyBox: {
-    // @ts-ignore
-    lib: () => import('fancybox'),
+    lib: () => import('@fancyapps/ui'),
   },
 })
 ```
@@ -116,6 +112,6 @@ Artalk.use(ArtalkLightboxPlugin, {
 
 ---
 
-目前自动集成支持：[LightGallery](https://github.com/sachinchoolur/lightGallery) • [FancyBox](https://github.com/fancyapps/fancybox) • [lightbox2](https://github.com/lokesh/lightbox2) • [PhotoSwipe](https://photoswipe.com/)
+目前自动集成支持：[LightGallery](https://github.com/sachinchoolur/lightGallery) • [Fancybox (@fancyapps/ui)](https://github.com/fancyapps/ui) • [lightbox2](https://github.com/lokesh/lightbox2) • [PhotoSwipe](https://photoswipe.com/)
 
 一些灯箱库暂未适配，期待你的 PR 😉：[@artalk/plugin-lightbox](https://github.com/ArtalkJS/Artalk/blob/master/ui/plugin-lightbox/src/main.ts)。

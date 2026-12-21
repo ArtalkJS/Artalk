@@ -4,38 +4,38 @@ host: "0.0.0.0"
 # Listen port
 port: 23366
 
-# App Key (for generation of JWT)
+# App key (used to sign JWT tokens)
 app_key: ""
 
 # Debug mode
 debug: false
 
-# Language (follow Unicode BCP 47) ["en", "zh-CN", "zh-TW", "ja", "fr", "ko", "ru", "tr", "pt-PT"]
+# Language (Unicode BCP 47) ["en", "zh-CN", "zh-TW", "ja", "fr", "ko", "ru", "tr", "pt-PT", "ar"]
 # -- see https://www.techonthenet.com/js/language_tags.php --
 locale: en
 
-# Timezone (follow IANA Time Zone Database)
+# Time zone (IANA Time Zone Database)
 # -- see https://en.wikipedia.org/wiki/List_of_tz_database_time_zones --
 timezone: Asia/Shanghai
 
-# Default site name (create when app is first launched)
+# Default site name (created on first startup)
 site_default: Default Site
 
-# Default site url
+# Default site URL
 site_url: ""
 
-# Login timeout (in seconds)
+# Sign-in timeout (in seconds)
 login_timeout: 259200
 
 # Database
 db:
-  # Database type ["sqlite", "mysql", "pgsql", "mssql"]
+  # Database type ["sqlite", "mysql", "pgsql"]
   type: sqlite
   # Database file (only for SQLite)
   file: ./data/artalk.db
-  # Table prefix (e.g. "atk_")
+  # Table prefix (for example "atk_")
   table_prefix: ""
-  # -- The following is not necessary for SQLite --
+  # -- The following options are not needed for SQLite --
   # Database name
   name: artalk
   # Host address
@@ -50,14 +50,14 @@ db:
   charset: utf8mb4
   # Enable SSL mode
   ssl: false
-  # Prepared Statement
+  # Prepared statements
   prepare_stmt: true
 
-# Web server
+# Web Server
 http:
-  # Body size limit (unit: MB)
+  # Request body size limit (in MB)
   body_limit: 100
-  # Proxy Header (fill `X-Forwarded-For` to get user real IP if behind a trusted reverse proxy or CDN)
+  # Proxy header (set to `X-Forwarded-For` behind a trusted reverse proxy or CDN to get the visitor IP)
   proxy_header: ""
 
 # Logging
@@ -75,12 +75,12 @@ cache:
   type: builtin
   # Cache expiration time (in minutes)
   expires: 30
-  # Cache warm up (warm up cache when program starts)
+  # Cache warm-up (warm up the cache when the server starts)
   warm_up: false
-  # -- The following is not necessary for `builtin` cache --
-  # Cache server address (e.g. "localhost:6379")
+  # -- The following options are not needed for `builtin` cache --
+  # Cache server address (for example "localhost:6379")
   server: ""
-  # Redis config
+  # Redis configuration
   redis:
     # Connection type ["tcp", "unix"]
     network: tcp
@@ -88,14 +88,14 @@ cache:
     username: ""
     # Redis password
     password: ""
-    # Redis database number (e.g. 0)
+    # Redis database index (for example 0)
     db: 0
 
 # Trusted domains
-# -- e.g. ["https://artalk.example.com:23366"] add url of your site her --
+# -- Example: ["https://artalk.example.com:23366"]. Add your site URLs here. --
 trusted_domains: []
 
-# Auto-fetch page titles (Disabled by default for security; manual fetching remains available)
+# Auto-fetch page titles (disabled by default for security; manual fetching stays available)
 page_title_auto_fetch: false
 
 # SSL
@@ -103,32 +103,32 @@ ssl:
   # Enable SSL
   enabled: false
   # Certificate file path
-  # (e.g. "/etc/letsencrypt/live/example.com/fullchain.pem")
+  # (for example "/etc/letsencrypt/live/example.com/fullchain.pem")
   cert_path: ""
   # Key file path
-  # (e.g. "/etc/letsencrypt/live/example.com/privkey.pem")
+  # (for example "/etc/letsencrypt/live/example.com/privkey.pem")
   key_path: ""
 
-# Moderator
-# -- Comment examination before being public --
+# Comment Moderation
+# -- Review comments before they become public --
 moderator:
-  # Default pending (new comments need to be approved by admin)
+  # Hold new comments for review (require admin approval before publishing)
   pending_default: false
-  # Block when API request fails (set to false to let comments pass when API request fails)
+  # Block on API failure (set to false to allow comments when the moderation API request fails)
   api_fail_block: false
-  # Akismet Key
+  # Akismet API key
   # (Akismet anti-spam service, https://akismet.com)
   akismet_key: ""
-  # Tencent Cloud Content Security
-  # (Auto review comments with Tencent Cloud Content Security)
+  # Tencent Cloud Text Content Safety
+  # (Review comments automatically with Tencent Cloud)
   # -- see https://cloud.tencent.com/document/product/1124/64508 --
   tencent:
     enabled: false
     secret_id: ""
     secret_key: ""
     region: ap-guangzhou
-  # Aliyun Content Security
-  # (Auto review comments with Aliyun Content Security)
+  # Alibaba Cloud Content Safety
+  # (Review comments automatically with Alibaba Cloud)
   # -- see https://help.aliyun.com/document_detail/28417.html --
   aliyun:
     enabled: false
@@ -139,33 +139,33 @@ moderator:
   keywords:
     # Enable keyword filter
     enabled: false
-    # Set to pending when match
+    # Hold matched comments for review
     pending: false
-    # Dictionary file (support multiple dictionary files)
+    # Keyword files (supports multiple files)
     files:
       - ./data/keywords_1.txt
     file_sep: "\n"
     replace_to: x
 
-# Captcha
+# CAPTCHA
 captcha:
-  # Enable captcha
+  # Enable CAPTCHA
   enabled: true
-  # Captcha is required always
+  # Always require CAPTCHA
   always: false
-  # Captcha type ["image", "turnstile", "recaptcha", "hcaptcha", "geetest", "capjs"]
+  # CAPTCHA provider ["image", "turnstile", "recaptcha", "hcaptcha", "geetest", "capjs"]
   captcha_type: image
   # Action limit
-  # (the number of actions required to activate captcha)
+  # (number of actions allowed before requiring CAPTCHA)
   action_limit: 3
-  # Reset Timeout (timeout to reset action counter. unit: s, set to -1 to disable)
+  # Reset timeout (seconds before resetting the action counter, or -1 to never reset)
   action_reset: 60
   # Turnstile
   # (https://www.cloudflare.com/products/turnstile/)
   turnstile:
     site_key: ""
     secret_key: ""
-  # reCaptcha
+  # reCAPTCHA
   # (https://www.google.com/recaptcha/about/)
   recaptcha:
     site_key: ""
@@ -174,7 +174,7 @@ captcha:
   hcaptcha:
     site_key: ""
     secret_key: ""
-  # Geetest (https://www.geetest.com)
+  # GeeTest (https://www.geetest.com)
   geetest:
     captcha_id: ""
     captcha_key: ""
@@ -184,74 +184,74 @@ captcha:
     secret_key: ""
     api_endpoint: ""
 
-# Upload
+# Image Upload
 img_upload:
   # Enable image upload
   enabled: true
-  # Image storage
+  # Image storage directory
   path: ./data/artalk-img/
-  # Image size limit (unit: MB)
+  # Maximum file size (in MB)
   max_size: 5
-  # Image link base path (default: "/static/images/")
+  # Base URL for image links (defaults to "/static/images/")
   public_path: null
-  # Upgit config
+  # UpGit configuration
   upgit:
-    # Enable Upgit
+    # Enable UpGit
     enabled: false
     # Command line arguments
     exec: upgit -c UPGIT_CONF_FILE_PATH -t /artalk-img
-    # Delete local image after upload success
+    # Delete local image after upload
     del_local: true
 
-# Email
+# Email Notifications
 email:
-  # Enable email notification
+  # Enable email notifications
   enabled: false
-  # Send method ["smtp", "ali_dm", "sendmail"]
+  # Delivery method ["smtp", "ali_dm", "sendmail"]
   send_type: smtp
-  # Nick name of sender
+  # Sender nickname
   send_name: "{{reply_nick}}"
-  # Email address of sender
+  # Sender email address
   send_addr: noreply@example.com
   # Email subject
-  mail_subject: "[{{site_name}}] You got a reply from @{{reply_nick}}"
-  # Email template file (set to file path to use custom template)
+  mail_subject: "[{{site_name}}] You received a reply from @{{reply_nick}}"
+  # Email template file (set to a file path to use a custom template)
   mail_tpl: default
-  # SMTP send (set send method to "smtp" to enable)
+  # SMTP (set delivery method to "smtp" to enable)
   smtp:
-    # Email address of sender
+    # SMTP host
     host: smtp.qq.com
-    # Email port
+    # SMTP port
     port: 587
-    # Email address of sender
+    # SMTP username
     username: example@qq.com
-    # Password
+    # SMTP password
     password: ""
-  # Aliyun mail push
-  # (set send method to "ali_dm" to enable; see: https://help.aliyun.com/document_detail/29444.html)
+  # Alibaba Cloud DirectMail
+  # (set delivery method to "ali_dm" to enable, see https://help.aliyun.com/document_detail/29444.html)
   ali_dm:
     access_key_id: ""
     access_key_secret: ""
     account_name: noreply@example.com
 
-# Multi-Push
+# Push Notifications
 admin_notify:
-  # Notification template (set to file path to use custom template)
+  # Notification template (set to a file path to use a custom template)
   notify_tpl: default
-  # Pending comment still send notification (notifications are still sent when comments are intercepted)
+  # Notify on pending comments (send notifications even when comments are held for review)
   notify_pending: false
   # Noise mode
-  # -- noise_mode is disabled by default. --
-  # -- When this option is set to `false`, only messages sent to the administrator will be notified, --
-  # -- such as "user A" replies to "user B", the communication between these two users will not be notified to the administrator. --
+  # -- Disabled by default. --
+  # -- When set to `false`, admins receive notifications only for root comments and direct replies to an admin. --
+  # -- Replies between two regular users do not notify admins. --
   noise_mode: false
-  # Notify admin
+  # Admin email notifications
   email:
-    # Enable (can be disabled when using other push methods)
+    # Enable (disable when using other push channels for admins)
     enabled: true
-    # Email subject (email subject sent to admin)
-    mail_subject: '[{{site_name}}] Post "{{page_title}}" has new a comment'
-    # Admin email template file (set to file path to use custom template)
+    # Email subject (subject line for admin emails)
+    mail_subject: '[{{site_name}}] New comment on "{{page_title}}"'
+    # Admin email template file (set to a file path to use a custom template)
     mail_tpl: ""
   # Telegram
   telegram:
@@ -293,21 +293,21 @@ admin_notify:
       - USER_ID_1
       - GROUP_ID_1
 
-# Social Login
+# Social Sign-In
 auth:
-  # Enable Social Login
+  # Enable Social Sign-In
   enabled: false
-  # Allow anonymous commenting (Allow skipping verification, only fill in an anonymous nickname and email)
+  # Allow anonymous comments (let visitors skip verification and enter a nickname and email)
   anonymous: false
   # Callback URL (https://example.com/api/v2/auth/{provider}/callback)
   callback: "http://localhost:23366/api/v2/auth/{provider}/callback"
   # Email
   email:
-    # Enable email password login
+    # Enable email and password sign-in
     enabled: true
     # Verification email subject
     verify_subject: "Your Code - {{code}}"
-    # Verification email template (set to file path to use custom template)
+    # Verification email template (set to a file path to use a custom template)
     verify_tpl: default
   # GitHub
   github:
@@ -324,7 +324,7 @@ auth:
     enabled: false
     client_id: ""
     client_secret: ""
-    # Server URL (leave empty for https://gitea.com; supports ports and subpaths)
+    # Server URL (leave empty for https://gitea.com, supports ports and subpaths)
     site_url: ""
   # Google
   google:
@@ -370,7 +370,7 @@ auth:
     enabled: false
     client_id: ""
     client_secret: ""
-  # Tiktok
+  # TikTok
   tiktok:
     enabled: false
     client_id: ""
@@ -380,7 +380,7 @@ auth:
     enabled: false
     client_id: ""
     client_secret: ""
-  # Line
+  # LINE
   line:
     enabled: false
     client_id: ""
@@ -401,23 +401,23 @@ auth:
     enabled: false
     client_id: ""
     client_secret: ""
-    # Issuer URL (HTTPS, e.g. https://example.okta.com/oauth2/default)
+    # Issuer URL (HTTPS, for example https://example.okta.com/oauth2/default)
     issuer: ""
-  # SSO (Exchange external OIDC access tokens for Artalk login sessions, verified via the IdP's /userinfo endpoint)
-  # -- Use this when the embedding app already runs OIDC and you want Artalk to inherit that session without its own popup login UI. --
+  # SSO (exchange external OIDC access tokens for Artalk sessions via the IdP /userinfo endpoint)
+  # -- Use this when the host app already runs OIDC and you want Artalk to reuse that session without a sign-in dialog. --
   sso:
     # Enable SSO token exchange
     enabled: false
-    # OIDC issuer URL (e.g. "tenant.auth0.com" or "https://tenant.auth0.com")
+    # OIDC issuer URL (for example "tenant.auth0.com" or "https://tenant.auth0.com")
     issuer: ""
 
-# UI Settings
+# Client Configuration
 frontend:
   # Comment box placeholder
   placeholder: ""
-  # Text to display when there is
+  # Empty-state text (shown when there are no comments)
   noComment: ""
-  # Text of the send button
+  # Send button text
   sendBtn: ""
   # Movable comment box
   editorTravel: true
@@ -425,21 +425,21 @@ frontend:
   emoticons: https://cdn.jsdelivr.net/gh/ArtalkJS/Emoticons/grps/default.json
   # Vote button
   vote: true
-  # Vote down button
+  # Downvote button
   voteDown: false
-  # User UA badge
+  # User-Agent badge
   uaBadge: false
   # Comment sorting
   listSort: true
-  # Editor real-time preview
+  # Live preview
   preview: true
-  # Flatten mode ["auto", true, false]
+  # Flat mode ["auto", true, false]
   flatMode: auto
   # Dark mode ["inherit", "auto"]
   darkMode: inherit
-  # Maximum nesting level
+  # Maximum nesting depth
   nestMax: 2
-  # Nesting comment sorting rules ["DATE_ASC", "DATE_DESC", "VOTE_UP_DESC"]
+  # Nested comment sorting ["DATE_ASC", "DATE_DESC", "VOTE_UP_DESC"]
   nestSort: DATE_ASC
   # Gravatar
   gravatar:
@@ -449,23 +449,23 @@ frontend:
     params: sha256=1&d=mp&s=240
   # Comment pagination
   pagination:
-    # Number of comments per page
+    # Comments per page
     pageSize: 20
-    # Load more mode (disabled to use pagination bar)
+    # Load-more button (disable to show page numbers)
     readMore: true
-    # Scroll loading
+    # Infinite scroll
     autoLoad: true
   # Content height limit
   heightLimit:
-    # Comment content height limit (unit: px)
+    # Comment height limit (in px)
     content: 300
-    # Sub-comment area height limit (unit: px)
+    # Nested replies height limit (in px)
     children: 400
-    # Scrollable (scrollable height limit area)
+    # Scrollable container (allow scrolling inside the height limit)
     scrollable: false
-  # Image lazy load [false, "native", "data-src"]
+  # Image lazy loading [false, "native", "data-src"]
   imgLazyLoad: false
-  # Request timeout (unit: ms)
+  # Request timeout (in ms)
   reqTimeout: 15000
   # Version check
   versionCheck: true

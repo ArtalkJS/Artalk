@@ -21,7 +21,7 @@ export const bootParams = getBootParams()
 function getBootParams() {
   const p = new URLSearchParams(document.location.search)
   const fragment = new URLSearchParams(document.location.hash.slice(1))
-  const guestToken = fragment.get('guest_token') || fragment.get('atk_guest') || ''
+  const guestToken = fragment.get('guest_token') || ''
 
   // Consume credentials before routing. Old clients may still put their token
   // in the user query; clearing it here cannot undo that initial HTTP request.

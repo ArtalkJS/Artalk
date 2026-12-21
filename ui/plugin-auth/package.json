@@ -1,7 +1,7 @@
 {
   "name": "@artalk/plugin-auth",
-  "version": "0.0.3",
-  "minAppVersion": "2.10.0",
+  "version": "0.0.4",
+  "minAppVersion": "2.11.0",
   "license": "LGPL-3.0-only",
   "description": "Auth plugin for artalk",
   "homepage": "https://github.com/ArtalkJS/Artalk/tree/master/ui/plugin-auth",
@@ -42,11 +42,11 @@
   "devDependencies": {
     "@artalk/plugin-kit": "workspace:^",
     "artalk": "workspace:^",
-    "solid-js": "^1.9.14",
-    "vite-plugin-css-injected-by-js": "^5.0.2",
-    "vite-plugin-solid": "^2.11.13"
+    "solid-js": "^1.9.21",
+    "vite-plugin-css-injected-by-js": "^5.0.3",
+    "vite-plugin-solid": "^2.11.17"
   },
   "peerDependencies": {
-    "artalk": "^2.10.0"
+    "artalk": "^2.11.0"
   }
 }

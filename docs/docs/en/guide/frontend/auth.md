@@ -1,91 +1,91 @@
-# Social Login
+# Social Sign-In
 
-By default, Artalk allows users to post comments by simply filling in their nickname and email without email verification.
+By default, visitors can post comments by entering a nickname and email address with no email verification.
 
-However, sometimes we want users to log in with their social accounts to reduce the time spent filling in information or to increase the authenticity of user information. This can be achieved by enabling social login.
+Enable Social Sign-In if you want visitors to sign in with an external account or verify their email address before commenting.
 
-Currently, the following social login methods are supported:
+Artalk supports these sign-in methods:
 
-| Login Method | Integration Docs | Login Method | Integration Docs | Login Method | Integration Docs |
-| ------------ | ---------------- | ------------ | ---------------- | ------------ | ---------------- |
-| Google       | [View](https://developers.google.com/identity/protocols/oauth2) | Microsoft | [View](https://docs.microsoft.com/en-us/azure/active-directory/develop/v2-oauth2-auth-code-flow) | Apple | [View](https://developer.apple.com/documentation/sign_in_with_apple/sign_in_with_apple_js/configuring_your_webpage_for_sign_in_with_apple) |
-| Facebook     | [View](https://developers.facebook.com/docs/facebook-login/) | Twitter    | [View](https://developer.twitter.com/en/docs/basics/authentication/overview) | Discord | [View](https://discord.com/developers/docs/topics/oauth2) |
-| Slack        | [View](https://api.slack.com/authentication/oauth-v2) | GitHub     | [View](https://developer.github.com/apps/building-oauth-apps/authorizing-oauth-apps/) | TikTok | [View](https://developers.tiktok.com/doc/login) |
-| Steam        | [View](https://partner.steamgames.com/doc/webapi_overview/auth) | WeChat     | [View](https://developers.weixin.qq.com/doc/oplatform/Website_App/WeChat_Login/Wechat_Login.html) | Line | [View](https://developers.line.biz/en/docs/line-login/integrate-line-login/) |
-| GitLab | [View](https://docs.gitlab.com/ee/api/oauth2.html) | Mastodon | [View](https://docs.joinmastodon.org/api/authentication/) | Patreon | [View](https://docs.patreon.com/#oauth) |
-| Email & Password | [View](#email-password-login) | | | | |
-| Auth0 | [View](#auth0) | Okta | [View](#okta) | Gitea | [View](#self-hosted-gitea) |
+| Method | Provider Docs | Method | Provider Docs | Method | Provider Docs |
+| --- | --- | --- | --- | --- | --- |
+| Google | [Docs](https://developers.google.com/identity/protocols/oauth2) | Microsoft | [Docs](https://docs.microsoft.com/en-us/azure/active-directory/develop/v2-oauth2-auth-code-flow) | Apple | [Docs](https://developer.apple.com/documentation/sign_in_with_apple/sign_in_with_apple_js/configuring_your_webpage_for_sign_in_with_apple) |
+| Facebook | [Docs](https://developers.facebook.com/docs/facebook-login/) | Twitter | [Docs](https://developer.twitter.com/en/docs/basics/authentication/overview) | Discord | [Docs](https://discord.com/developers/docs/topics/oauth2) |
+| Slack | [Docs](https://api.slack.com/authentication/oauth-v2) | GitHub | [Docs](https://developer.github.com/apps/building-oauth-apps/authorizing-oauth-apps/) | TikTok | [Docs](https://developers.tiktok.com/doc/login) |
+| Steam | [Docs](https://partner.steamgames.com/doc/webapi_overview/auth) | WeChat | [Docs](https://developers.weixin.qq.com/doc/oplatform/Website_App/WeChat_Login/Wechat_Login.html) | LINE | [Docs](https://developers.line.biz/en/docs/line-login/integrate-line-login/) |
+| GitLab | [Docs](https://docs.gitlab.com/ee/api/oauth2.html) | Mastodon | [Docs](https://docs.joinmastodon.org/api/authentication/) | Patreon | [Docs](https://docs.patreon.com/#oauth) |
+| Email and Password | [Guide](#email-and-password) | | | | |
+| Auth0 | [Guide](#auth0) | Okta | [Guide](#okta) | Gitea | [Guide](#self-hosted-gitea) |
 
-To enable social login, simply find the "Social Login" option in the [Dashboard](./sidebar.md#settings), enable it, and fill in the corresponding configuration information. Alternatively, you can configure it through the [configuration file](../backend/config.md) or [environment variables](../env.md#social-login).
+To enable Social Sign-In, open Settings in the [Dashboard](./sidebar.md#settings), turn on Social Sign-In, and enter the provider credentials. You can also configure it in the [configuration file](../backend/config.md) or with [environment variables](../env.md#social-sign-in).
 
-## Email & Password Login
+## Email and Password
 
-![Email Login](/images/auth/email_login.png)
+![Email sign-in](/images/auth/email_login.png)
 
-After enabling email and password login, the nickname and email input fields at the top of the comment box will be hidden, and the send button will change to a login button. When the user clicks the login button, a login box will pop up, allowing the user to log in with their email and password. Once logged in, the user can post comments. Comments posted by the user will display a "Email Verified" badge.
+When email and password sign-in is enabled, the nickname and email fields at the top of the comment box are hidden. The Send button changes to a Sign in button. Click Sign in to open the sign-in dialog and comment with an email and password. Comments from signed-in users show an Email Verified badge.
 
-<img src="/images/auth/email_verified.png" width="550" alt="Email Verified Badge">
+<img src="/images/auth/email_verified.png" width="550" alt="Email Verified badge">
 
-Users can register an account via email, and Artalk will send a verification code to their email. The verification code is valid for 10 minutes, and the frequency of sending verification codes is limited to once per minute.
+New users can register with an email address. Artalk sends a verification code that is valid for 10 minutes and rate-limited to one email per minute.
 
-![Email Registration](/images/auth/email_register.png)
+![Email registration](/images/auth/email_register.png)
 
-You can customize the verification email template and subject. In the settings page of the Artalk Dashboard under social login, you can find options for "Email Verification Subject" and "Email Verification Template". In the configuration file, you can set them using `auth.email.verify_subject` and `auth.email.verify_tpl`:
+You can customize the verification email subject and template in Settings under Social Sign-In, or in the configuration file with `auth.email.verify_subject` and `auth.email.verify_tpl`:
 
 ```yaml
 auth:
   enabled: true
   email:
     enabled: true
-    verify_subject: "Your verification code is - {{code}}"
+    verify_subject: "Your Code - {{code}}"
     verify_tpl: default
 ```
 
-The default template is as follows:
+Default template:
 
 ```html
-Your verification code is: {{code}}. Please use it to verify your email and log in to Artalk. If you did not request this, please ignore this message.
+Your verification code is {{code}}. Use this code to verify your email and sign in to Artalk. If you did not request this code, ignore this message.
 ```
 
-![Skip Login](/images/auth/login_skip.png)
+![Skip verification](/images/auth/login_skip.png)
 
-After enabling email and password login, users can still skip email verification: the login popup will show a "Skip, do not verify" button at the bottom, which, when clicked, restores the original nickname, email, and website input fields at the top of the comment box. You can change this by selecting "Allow Anonymous Comments" in the settings.
+When email and password sign-in is enabled, users can still comment as guests if anonymous comments are allowed. The sign-in dialog shows a "Skip verification" link at the bottom that restores the nickname, email, and website fields. Change this behavior with the "Allow anonymous comments" option in Settings.
 
-## Account Merging Tool
+## Account Merge Tool
 
-If unclaimed guest profiles with the same email are detected after logging in, the account merging tool will pop up. Regular users (when email login is enabled) can enter an email verification code to merge those guest comments, notifications, and votes into the currently signed-in account; if the email belongs to an administrator, only the signed-in administrator can merge them by entering their current password (without requiring email login to be enabled).
+If Artalk finds unclaimed guest profiles with the same email after sign-in, the account merge tool opens. Regular users with email sign-in enabled can verify their email code to merge guest comments, notifications, and votes into their account. If the email belongs to an admin, only the signed-in admin can merge those guest profiles by entering their admin password (email sign-in is not required).
 
-After merging, the claimed guest profiles will be deleted and the displayed username on their comments will change to the signed-in account's username. Accounts with a password, a linked social login, or verified comments stay separate.
+After merging, Artalk deletes the claimed guest profiles and updates their comments to the signed-in username. Accounts that already have a password, a linked social provider, or verified comments stay separate.
 
-![Account Merging Tool](/images/auth/merge_accounts.png)
+![Account merge tool](/images/auth/merge_accounts.png)
 
-## Multiple Login Methods
+## Multiple Sign-In Methods
 
-Artalk supports enabling multiple login methods simultaneously, allowing users to choose any method to log in.
+Artalk supports multiple sign-in providers at the same time so that users can pick any enabled method.
 
-![Multiple Login Methods](/images/auth/multi_login.png)
+![Multiple sign-in methods](/images/auth/multi_login.png)
 
-If only one login method is enabled, such as GitHub login, the GitHub authorization login page will pop up directly.
+If only one social provider is enabled, such as GitHub, clicking Sign in opens that provider's authorization page directly.
 
-![GitHub Authorization Popup](/images/auth/github_login.png)
+![GitHub authorization popup](/images/auth/github_login.png)
 
-For integrating GitHub login, refer to the documentation: [About Creating GitHub Apps](https://docs.github.com/en/developers/apps/building-oauth-apps/creating-an-oauth-app). After obtaining the Client ID and Client Secret, fill them in the "GitHub" option in the social login settings page of the Artalk Dashboard.
+To set up GitHub sign-in, follow [Creating an OAuth app](https://docs.github.com/en/developers/apps/building-oauth-apps/creating-an-oauth-app). Copy the Client ID and Client Secret into the GitHub section under Social Sign-In in Dashboard Settings.
 
 ## SSO Token Exchange
 
-If your site is embedded in an application that already authenticates users through an external OIDC identity provider (Auth0, Keycloak, Okta, etc.), you can let Artalk reuse that session instead of showing its own login UI. The surrounding application exchanges the IdP access token it already holds for an Artalk session token, so users who are already signed in to the parent app can comment without an extra click or popup.
+If your site runs inside an application that authenticates users through an external OIDC (OpenID Connect) identity provider such as Auth0, Keycloak, or Okta, Artalk can reuse that session. The host application exchanges the identity provider access token for an Artalk session token so that signed-in users can comment without a second sign-in prompt.
 
-This feature is **disabled by default** and is opt-in only. Enable it through the [configuration file](../backend/config.md) or [environment variables](../env.md#social-login), filling in the OIDC issuer of your provider:
+This feature is disabled by default. Enable it in the [configuration file](../backend/config.md) or with [environment variables](../env.md#social-sign-in) by setting your provider's OIDC issuer:
 
 ```yaml
 auth:
   enabled: true
   sso:
     enabled: true
-    issuer: "https://tenant.auth0.com" # e.g. "tenant.auth0.com" or "https://tenant.auth0.com"
+    issuer: "https://tenant.auth0.com" # For example, "tenant.auth0.com" or "https://tenant.auth0.com"
 ```
 
-Once enabled, the surrounding application posts the IdP access token to the exchange endpoint:
+After enabling SSO, send the identity provider access token from your host application to the exchange endpoint:
 
 ```
 POST /api/v2/sso/exchange
@@ -94,7 +94,7 @@ Content-Type: application/json
 { "token": "<external IdP access token>" }
 ```
 
-Artalk validates the token by calling the issuer's `/userinfo` endpoint (the standard OIDC way — the IdP verifies and signs the response server-side, so no key handling is required on Artalk's side) and reads the `email` claim. Artalk only finds or creates the matching user when the response also contains `email_verified: true`, then returns the same response shape as the other login endpoints:
+Artalk calls the issuer's `/userinfo` endpoint and reads the `email` claim. Because the identity provider verifies the token on its own server, Artalk does not need signing keys. Artalk finds or creates a user only when `/userinfo` returns `email_verified: true`. The response matches other sign-in endpoints:
 
 ```json
 {
@@ -103,27 +103,27 @@ Artalk validates the token by calling the issuer's `/userinfo` endpoint (the sta
 }
 ```
 
-The frontend writes this into `localStorage["ArtalkUser"]` before `Artalk.init()` runs, and the widget then treats the user as fully logged in (no popup, and no admin password prompt for admin users):
+Write this payload to `localStorage["ArtalkUser"]` before calling `Artalk.init()`. The Artalk client treats the user as signed in with no sign-in dialog and no admin password prompt:
 
 ```js
 const res = await fetch('https://comments.example.com/api/v2/sso/exchange', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ token: idpAccessToken }), // the access token from your IdP
+  body: JSON.stringify({ token: idpAccessToken }), // Access token from your identity provider
 })
 const { token, user } = await res.json()
 
-// Pre-populate the Artalk session before the widget mounts
+// Store the Artalk session before mounting the client
 localStorage.setItem('ArtalkUser', JSON.stringify({ ...user, token }))
 
 Artalk.init({ el: '#Comments', server: 'https://comments.example.com', site: 'Blog' })
 ```
 
-The endpoint returns `404` when SSO is not enabled, `401` when the IdP rejects the token or the email is unverified, and `400` when the token carries no email claim. Artalk does not provide a switch to bypass email verification.
+The endpoint returns `404` when SSO is disabled, `401` when the identity provider rejects the token or the email is unverified, and `400` when the token has no `email` claim. Artalk does not offer an option to bypass email verification.
 
 ::: tip
 
-Validation relies entirely on the issuer's `/userinfo` rejecting invalid or revoked tokens, and the user is matched by the `email` claim. Only enable this for an issuer you trust. Because an unverified email could impersonate an existing user or administrator, Artalk requires `email_verified: true`.
+Token verification relies on the issuer's `/userinfo` endpoint rejecting invalid or revoked tokens, and users match by the `email` claim. Enable SSO only for an issuer that you trust. Because an unverified email can impersonate an existing user or admin, Artalk requires `email_verified: true`.
 
 :::
 
@@ -142,7 +142,7 @@ auth:
     domain: 'YOUR_TENANT.auth0.com'
 ```
 
-Replace `https://comments.example.com` with your public Artalk server address. Set `domain` to the Auth0 hostname, without `https://` or a path. Enable the login methods that you need in the Auth0 application. See [Auth0 application settings](https://auth0.com/docs/get-started/applications/application-settings).
+Replace `https://comments.example.com` with your public Artalk server URL. Set `domain` to the Auth0 hostname without `https://` or a path. Enable the sign-in methods that you need in the Auth0 application. Read [Auth0 application settings](https://auth0.com/docs/get-started/applications/application-settings).
 
 ## Okta
 
@@ -159,9 +159,9 @@ auth:
     issuer: 'https://example.okta.com'
 ```
 
-Replace `https://comments.example.com` with your public Artalk server address.
+Replace `https://comments.example.com` with your public Artalk server URL.
 
-The issuer identifies your authorization server. Use `https://example.okta.com` for the org server, or `https://example.okta.com/oauth2/default` for the default custom server. Other custom servers use `https://example.okta.com/oauth2/<server-id>`. Set an access policy for a custom server. See [Okta authorization servers](https://developer.okta.com/docs/concepts/auth-servers/).
+The issuer identifies your authorization server. Use `https://example.okta.com` for the org server, or `https://example.okta.com/oauth2/default` for the default custom server. Other custom servers use `https://example.okta.com/oauth2/<server-id>`. Set an access policy for a custom server. Read [Okta authorization servers](https://developer.okta.com/docs/concepts/auth-servers/).
 
 Use HTTPS. Do not include `/v1/authorize` in the issuer. `ATK_AUTH_OKTA_ISSUER` sets the same value.
 
@@ -171,12 +171,12 @@ Okta accounts stay separate from existing Artalk accounts, even when names and e
 
 Set `auth.gitea.site_url` to your Gitea base URL, for example `https://git.example.com/gitea`. Leave it empty for `https://gitea.com`. You can use HTTP, HTTPS, ports, and paths such as `/gitea`.
 
-`ATK_AUTH_GITEA_SITE_URL` sets the same value. In Gitea, set the login return address to `<Artalk public origin>/api/v2/auth/gitea/callback`.
+`ATK_AUTH_GITEA_SITE_URL` sets the same value. In Gitea, set the sign-in redirect URI to `<Artalk public origin>/api/v2/auth/gitea/callback`.
 
-Existing gitea.com accounts stay unchanged. Each custom server URL has separate accounts, even when names and emails match. If you switch to a different server or path, Artalk uses a separate account. Existing comments stay with the original account.
+Existing `gitea.com` accounts stay unchanged. Each custom server URL has separate accounts, even when names and emails match. If you switch to a different server or path, Artalk uses a separate account. Existing comments stay with the original account.
 
 ## Plugin Development
 
-The social login feature of Artalk is implemented through an independent plugin developed using Solid.js. The code can be found in [@ArtalkJS/Artalk:ui/plugin-auth](https://github.com/ArtalkJS/Artalk/tree/master/ui/plugin-auth).
+Social Sign-In runs as an independent Solid.js plugin in [@ArtalkJS/Artalk/ui/plugin-auth](https://github.com/ArtalkJS/Artalk/tree/master/ui/plugin-auth).
 
-After enabling the social login feature in the Dashboard, the plugin will be automatically loaded on the front end.
+When you enable Social Sign-In in the Dashboard, the Artalk client loads the plugin automatically.

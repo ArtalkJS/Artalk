@@ -1,6 +1,6 @@
 {
   "name": "@artalk/plugin-katex",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "minAppVersion": "2.8.6",
   "license": "MIT",
   "description": "The katex plugin for artalk",
@@ -30,12 +30,12 @@
   "devDependencies": {
     "@artalk/plugin-kit": "workspace:^",
     "artalk": "workspace:^",
-    "katex": "^0.17.0",
-    "marked": "^18.0.7"
+    "katex": "^0.18.10",
+    "marked": "^18.4.1"
   },
   "peerDependencies": {
     "artalk": ">=2.8.6 <3.0.0",
-    "katex": ">=0.16.45 <0.18.0"
+    "katex": ">=0.16.45 <0.19.0"
   },
   "exports": {
     ".": {

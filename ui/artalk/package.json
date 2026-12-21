@@ -1,6 +1,6 @@
 {
   "name": "artalk",
-  "version": "2.10.1",
+  "version": "2.11.0",
   "description": "A self-hosted comment system",
   "keywords": [
     "comment-system",
@@ -109,6 +109,16 @@
         "default": "./dist/i18n/pt-PT.cjs"
       }
     },
+    "./i18n/ar": {
+      "import": {
+        "types": "./dist/i18n/ar.d.ts",
+        "default": "./dist/i18n/ar.mjs"
+      },
+      "require": {
+        "types": "./dist/i18n/ar.d.cts",
+        "default": "./dist/i18n/ar.cjs"
+      }
+    },
     "./i18n/*": "./dist/i18n/*",
     "./Artalk.css": "./dist/Artalk.css",
     "./ArtalkLite.css": "./dist/ArtalkLite.css",
@@ -166,11 +176,11 @@
     "lint": "eslint ."
   },
   "devDependencies": {
-    "dompurify": "^3.4.12",
+    "dompurify": "^3.5.1",
     "hanabi": "^0.4.0"
   },
   "dependencies": {
-    "marked": "^18.0.7"
+    "marked": "^18.4.1"
   },
   "peerDependencies": {
     "marked": "^18.0.7"

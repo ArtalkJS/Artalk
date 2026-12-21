@@ -1,8 +1,8 @@
-# Import to Frameworks
+# Framework Integration
 
 ## Install Artalk
 
-Install Artalk using a package manager. It is recommended to use [pnpm](https://pnpm.io/zh/).
+Install Artalk with a package manager. We recommend [pnpm](https://pnpm.io/).
 
 ```bash
 pnpm add artalk

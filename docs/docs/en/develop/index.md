@@ -1,40 +1,40 @@
-# Development Instructions
+# Development Guide
 
-Welcome to the official Artalk development documentation, where you will find guidelines for building Artalk plugins and themes. Should you need to set up the Artalk development environment, please refer to the [Developer Contribution Guide](./contributing.md).
+Welcome to the official Artalk development documentation. Here you can find guides for building Artalk plugins and themes. If you need to set up the Artalk development environment, read the [Developer Contribution Guide](./contributing.md).
 
-Thank you for your interest and support of Artalk. We deeply understand that the success of an open-source project relies on the contributions of every developer. Whether it is code, documentation, testing, or feedback, your participation is the driving force behind the project's continuous advancement. We sincerely invite you to join us in perfecting and enhancing Artalk.
+Thank you for your interest in and support for Artalk. An open-source project succeeds because of contributions from every developer. Your code, documentation, testing, and feedback help move the project forward. We invite you to join us and improve Artalk.
 
 ## Index
 
-- [Developer Contribution Guide](./contributing.md) ⭐️
+- [Developer Contribution Guide](./contributing.md)
 
-**Frontend Interface**
+### Artalk Client
 
-- [Embed in Blog](./import-blog.md)
-- [Embed in Framework](./import-framework.md)
-- [Frontend API](./fe-api.md)
-- [Frontend Events](./event.md)
-- [Frontend Types](https://artalk.js.org/typedoc/)
-- [Frontend Configuration](../guide/frontend/config.md)
+- [Blog Integration](./import-blog.md)
+- [Framework Integration](./import-framework.md)
+- [Client API](./fe-api.md)
+- [Client Events](./event.md)
+- [Client Types](https://artalk.js.org/typedoc/)
+- [Client Configuration](../guide/frontend/config.md)
 
-**Plugin Development**
+### Plugin Development
 
 - [Plugin Development](./plugin.md)
 - [Plugin Development Vite Integration](https://github.com/ArtalkJS/Artalk/blob/master/ui/plugin-kit/README.md)
 
-**Backend Program**
+### Artalk Server
 
 - <a href="/http-api.html" target="_blank">HTTP API Documentation</a>
 - [Environment Variables](../guide/env.md)
 - [Configuration Files](../guide/backend/config.md)
 
-**Other Content**
+### Other Resources
 
 - [Compatibility](../develop/compatibility.md)
 - [Changelog](https://github.com/ArtalkJS/Artalk/blob/master/CHANGELOG.md)
-- [i18n Multi-language Contribution Guide](../guide/frontend/i18n.md#贡献翻译)
+- [Multi-Language Contribution Guide](../guide/frontend/i18n.md#contributing-to-translations)
 - [Contributor Covenant Code of Conduct](https://github.com/ArtalkJS/Artalk/blob/master/CODE_OF_CONDUCT.md)
 
 ::: tip
-Artalk is under active maintenance. Please be mindful of API version compatibility. Upgrades may include breaking changes, refer to the [Changelog](https://github.com/ArtalkJS/Artalk/blob/master/CHANGELOG.md).
+Artalk is under active maintenance. Pay attention to API version compatibility. Upgrades can include breaking changes. Read the [Changelog](https://github.com/ArtalkJS/Artalk/blob/master/CHANGELOG.md) before you upgrade.
 :::

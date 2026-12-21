@@ -72,7 +72,7 @@ func AuthEmailSend(app *core.App, router fiber.Router) {
 			return common.RespError(c, 500, "Failed to check email verify cooldown")
 		}
 		if recent > 0 {
-			return common.RespError(c, 400, "Send email verify code too frequently")
+			return common.RespError(c, 400, "Too many verification code requests. Wait before trying again.")
 		}
 
 		code := utils.RandomStringWithAlphabet(6, "0123456789")
@@ -99,11 +99,11 @@ func AuthEmailSend(app *core.App, router fiber.Router) {
 				})
 			err = result.Error
 			if err == nil && result.RowsAffected != 1 {
-				return common.RespError(c, 400, "Send email verify code too frequently")
+				return common.RespError(c, 400, "Too many verification code requests. Wait before trying again.")
 			}
 		}
 		if err != nil {
-			return common.RespError(c, 500, "Failed to save email verify")
+			return common.RespError(c, 500, "Failed to save verification code")
 		}
 
 		// Send email
@@ -120,7 +120,7 @@ func AuthEmailSend(app *core.App, router fiber.Router) {
 		if tpl := loadAuthEmailVerifyTemplate(&app.Conf().Auth.Email); tpl != "" {
 			emailBody = utils.RenderMustaches(tpl, tplParams)
 		} else {
-			emailBody = i18n.T("Your code is: {{code}}. Use it to verify your email and sign in Artalk. If you didn't request this, simply ignore this message.", tplParams)
+			emailBody = i18n.T("Your verification code is {{code}}. Use this code to verify your email and sign in to Artalk. If you did not request this code, ignore this message.", tplParams)
 		}
 
 		// Do not write authentication codes or rendered email bodies to logs.

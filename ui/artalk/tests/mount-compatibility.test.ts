@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { version as artalkVersion } from '../package.json'
-import { bindApi, comment, deferred, list, mockApi, response, version } from './lib/api'
+import { bindApi, comment, deferred, list, mockApi, page, response, version } from './lib/api'
 import Artalk from '@/artalk'
 import { GlobalPlugins, mount } from '@/mount'
 import $t from '@/i18n'
+import type { HandlerMap, HandlerResponsePageUpdate, HttpResponse } from '@/api/v2'
 import type { ArtalkPlugin, ConfigPartial } from '@/types'
 
 const instances: Artalk[] = []
@@ -307,9 +308,7 @@ describe('existing API and plugin compatibility', () => {
     })
     editor.getUI().$textarea.dispatchEvent(drop)
     editor.submit()
-    expect(editor.getUI().$notifyWrap.textContent).toContain(
-      'Please wait for the image upload to finish.',
-    )
+    expect(editor.getUI().$notifyWrap.textContent).toContain('Wait for the image upload to finish.')
 
     const url = 'https://example.com/one.png'
     first.resolve(url)
@@ -601,7 +600,7 @@ describe('existing API and plugin compatibility', () => {
     const original = JSON.stringify(packs)
     const artalk = await initialize(mockApi(), { emoticons: packs })
     const root = artalk.getEl()
-    root.querySelector<HTMLElement>('[aria-label="Emoji"]')!.click()
+    root.querySelector<HTMLElement>('[aria-label="Emoticons"]')!.click()
     await vi.waitFor(() =>
       expect(
         [...root.querySelectorAll('.atk-grp')].map((group) => group.getAttribute('data-grp-name')),
@@ -834,4 +833,56 @@ describe('existing API and plugin compatibility', () => {
     expect(api.comments.getComments).not.toHaveBeenCalled()
     expect(el.childElementCount).toBe(0)
   })
+
+  it('cancels active checkers on viewer identity changes but keeps them on link changes', async () => {
+    const artalk = await initialize()
+    const checkers = artalk.ctx.inject('checkers')
+    const cancelled = vi.fn()
+    const pending = deferred<void>()
+    const request = vi.fn(() => pending.promise)
+
+    void checkers.check(
+      {
+        body: () => document.createElement('div'),
+        request,
+      },
+      { onCancel: cancelled },
+    )
+    artalk.ctx.getUser().update({ link: 'https://example.com/profile' })
+    expect(cancelled).not.toHaveBeenCalled()
+
+    artalk.ctx.getUser().update({ token: 'new-session-token' })
+    expect(cancelled).toHaveBeenCalledTimes(1)
+    pending.resolve()
+    await pending.promise
+  })
+
+  it.each(['server', 'site', 'pageKey'] as const)(
+    'ignores an in-flight admin page toggle after %s changes',
+    async (field) => {
+      const api = mockApi()
+      const pending = deferred<HttpResponse<HandlerResponsePageUpdate, HandlerMap>>()
+      vi.mocked(api.pages.updatePage).mockReturnValueOnce(pending.promise)
+      const artalk = await initialize(api)
+      artalk.ctx.getUser().update({ is_admin: true, token: 'admin-token' })
+
+      const toggleBtn = artalk
+        .getEl()
+        .querySelector<HTMLElement>('[data-action="admin-close-comment"]')!
+      const updatePageSpy = vi.spyOn(artalk.ctx.getData(), 'updatePage')
+      const notifySpy = vi.spyOn(artalk.ctx, 'editorShowNotify')
+      toggleBtn.click()
+      expect(api.pages.updatePage).toHaveBeenCalledTimes(1)
+
+      artalk.update({
+        [field]: field === 'server' ? 'https://other.example' : 'another-destination',
+      })
+      pending.resolve(response({ ...page, admin_only: true }))
+      await pending.promise
+      await Promise.resolve()
+
+      expect(updatePageSpy).not.toHaveBeenCalled()
+      expect(notifySpy).not.toHaveBeenCalled()
+    },
+  )
 })

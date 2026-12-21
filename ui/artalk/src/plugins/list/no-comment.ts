@@ -15,8 +15,17 @@ export const NoComment: ArtalkPlugin = (ctx) => {
       if (!$noComment) {
         $noComment = Utils.createElement('<div class="atk-list-no-comment"></div>')
 
-        // sanitize before set innerHTML
-        $noComment.innerHTML = sanitize(conf.get().noComment || ctx.$t('noComment'))
+        if (ARTALK_LITE) {
+          const noComment = conf.get().noComment
+          if (noComment) {
+            $noComment.textContent = noComment
+          } else {
+            $noComment.innerHTML = ctx.$t('noComment')
+          }
+        } else {
+          // sanitize before set innerHTML
+          $noComment.innerHTML = sanitize(conf.get().noComment || ctx.$t('noComment'))
+        }
         list.getCommentsWrapEl().appendChild($noComment)
       }
     } else {

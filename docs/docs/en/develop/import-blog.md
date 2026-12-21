@@ -1,4 +1,4 @@
-# Import to Blog
+# Blog Integration
 
 ## General Method
 
@@ -6,8 +6,8 @@
 
 ### When to execute `Artalk.init({})`?
 
-- You can include JS and CSS resources anywhere, but ensure the JS is included before executing `Artalk.init({})`.
-- Ensure `<div id="artalk"></div>` is present in the page before executing `Artalk.init({ el: '#artalk' })`.
+- You can include JS and CSS resources anywhere on the page. Make sure that you include the JS file before you run `Artalk.init({})`.
+- Make sure that `<div id="artalk"></div>` exists in the page before you run `Artalk.init({ el: '#artalk' })`.
 
 ## Hugo
 
@@ -36,13 +36,13 @@ Create the template file `/themes/YOUR_THEME/layouts/partials/comment/artalk.htm
 
 <!-- prettier-ignore-end -->
 
-Add the following to the appropriate place in your article template `/themes/YOUR_THEME/layouts/_default/single.html`:
+Add this code to your article template `/themes/YOUR_THEME/layouts/_default/single.html`:
 
 ```html
 <div class="article-comments">{{- partial "comment/artalk" . -}}</div>
 ```
 
-Modify the Hugo configuration file:
+Edit the Hugo configuration file:
 
 ::: code-group
 
@@ -82,7 +82,7 @@ Create `/themes/YOUR_THEME/layout/comment/artalk.ejs`:
 </script>
 ```
 
-Modify the article template file, for example `/themes/YOUR_THEME/layout/post.ejs`:
+Edit the article template file, for example `/themes/YOUR_THEME/layout/post.ejs`:
 
 ```html
 <div class="article-comments"><%- partial('comment/artalk') %></div>
@@ -99,34 +99,34 @@ comment:
 
 ::: tip
 
-For NexT theme, you can install the [Artalk plugin for Hexo NexT theme](https://github.com/leirock/hexo-next-artalk)
+For the NexT theme, you can install the [Artalk plugin for Hexo NexT theme](https://github.com/leirock/hexo-next-artalk).
 
 :::
 
 ## VitePress
 
-Refer to: [docs/.vitepress](https://github.com/ArtalkJS/Artalk/tree/master/docs/docs/.vitepress)
+See [docs/.vitepress](https://github.com/ArtalkJS/Artalk/tree/master/docs/docs/.vitepress):
 
-- Modify `config.ts` to include CSS resources
-- Create `theme/Artalk.vue` component
-- Register the component in `theme/index.ts`
-- Use the component in `theme/Layout.vue`
+- Edit `config.ts` to include CSS resources.
+- Create the `theme/Artalk.vue` component.
+- Register the component in `theme/index.ts`.
+- Use the component in `theme/Layout.vue`.
 
 Sample code: [docs/.vitepress/theme/Artalk.vue](https://github.com/ArtalkJS/Artalk/blob/master/docs/docs/.vitepress/theme/Artalk.vue)
 
 ## VuePress
 
-(To be supplemented)
+To be added.
 
 ::: tip
 
-Refer to: [Import to Frameworks](./import-framework.md)
+See [Framework Integration](./import-framework.md).
 
 :::
 
 ## Typecho
 
-Modify the theme article template file, for example, `post.php`:
+Edit the theme article template file, for example `post.php`:
 
 ```php
 <!-- CSS -->
@@ -151,7 +151,7 @@ Modify the theme article template file, for example, `post.php`:
 
 ## WordPress
 
-Modify the theme article template file, for example, `single.php`:
+Edit the theme article template file, for example `single.php`:
 
 ```php
 <!-- CSS -->

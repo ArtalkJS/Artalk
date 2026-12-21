@@ -160,7 +160,7 @@ defineExpose({ prev, next, reset })
         v-model="inputValue"
         type="text"
         class="atk-input"
-        aria-label="Enter the number of page"
+        aria-label="Page number"
         :disabled="disabled"
         @input="triggerInput(false)"
         @keydown="onInputKeydown"

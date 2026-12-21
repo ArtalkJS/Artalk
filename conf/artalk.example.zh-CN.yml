@@ -10,7 +10,7 @@ app_key: ""
 # 调试模式
 debug: false
 
-# 语言 ["en", "zh-CN", "zh-TW", "ja", "fr", "ko", "ru", "tr", "pt-PT"]
+# 语言 ["en", "zh-CN", "zh-TW", "ja", "fr", "ko", "ru", "tr", "pt-PT", "ar"]
 locale: zh-CN
 
 # 时间区域
@@ -27,7 +27,7 @@ login_timeout: 259200
 
 # 数据库
 db:
-  # 数据库类型 ["sqlite", "mysql", "pgsql", "mssql"]
+  # 数据库类型 ["sqlite", "mysql", "pgsql"]
   type: sqlite
   # 数据库文件 (仅 SQLite 数据库需填写)
   file: ./data/artalk.db

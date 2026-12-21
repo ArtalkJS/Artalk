@@ -2,35 +2,63 @@ import type lightGallery from 'lightgallery'
 import type PhotoSwipeLightbox from 'photoswipe'
 import type { ArtalkLightboxPluginOptions } from './main'
 
-const winKeys = {
-  lightGallery: 'lightGallery',
-  lightBox: 'lightbox',
-  fancyBox: 'Fancybox',
-  photoSwipe: 'PhotoSwipeLightbox',
+export interface FancyboxUI {
+  bind: (
+    container: Element | string,
+    delegate?: string | Record<string, any>,
+    options?: Record<string, any>,
+  ) => void
+  unbind?: (container?: Element | string, delegate?: string) => void
 }
 
-let deps: {
+export interface LightboxDeps {
   lightGallery?: typeof lightGallery
   lightBox?: any
   fancyBox?: any
   photoSwipe?: typeof PhotoSwipeLightbox
 }
 
-export async function getDeps(opts?: ArtalkLightboxPluginOptions) {
-  if (deps) return deps
-  deps = {}
-  for (const key in winKeys) {
+const winKeys = {
+  lightGallery: 'lightGallery',
+  lightBox: 'lightbox',
+  fancyBox: 'Fancybox',
+  photoSwipe: 'PhotoSwipeLightbox',
+} as const
+
+type DepKey = keyof typeof winKeys
+
+export function resolveFancyboxUI(mod: any): FancyboxUI | null {
+  const candidate = mod?.Fancybox ?? mod
+  if (!candidate) return null
+
+  // Every JS function inherits Function.prototype.bind, so check for an own `bind`
+  // property or `unbind` method to distinguish @fancyapps/ui from legacy jQuery fancybox.
+  const hasOwnBind =
+    typeof candidate.bind === 'function' && Object.prototype.hasOwnProperty.call(candidate, 'bind')
+  const hasUnbind = typeof candidate.unbind === 'function'
+  return hasOwnBind || hasUnbind ? candidate : null
+}
+
+export async function getDeps(opts?: ArtalkLightboxPluginOptions): Promise<LightboxDeps> {
+  const deps: LightboxDeps = {}
+  const keys = Object.keys(winKeys) as DepKey[]
+
+  for (const key of keys) {
     try {
-      if (typeof window !== 'undefined' && window[winKeys[key]]) {
-        deps[key] = window[winKeys[key]]
-      } else {
-        deps[key] = await opts?.[key]?.lib?.()
+      const libLoader = opts?.[key]?.lib
+      let loaded = libLoader ? await libLoader() : undefined
+      if (!loaded && typeof window !== 'undefined' && window[winKeys[key]]) {
+        loaded = window[winKeys[key]]
       }
-      if (deps[key].default) deps[key] = deps[key].default
-      if (deps[key]) return deps
+      if (loaded?.default) loaded = loaded.default
+      if (loaded) {
+        deps[key] = loaded
+        return deps
+      }
     } catch {
       void 0
     }
   }
+
   return deps
 }

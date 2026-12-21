@@ -1,10 +1,11 @@
 import { ArtalkPlugin } from 'artalk'
 
-import { getDeps } from './helper'
+import { getDeps, resolveFancyboxUI, type FancyboxUI, type LightboxDeps } from './helper'
 
 const LOADED_ATTR = 'atk-lightbox-loaded'
 const IMG_LINK_EL_CLASS = 'atk-lightbox-img'
 const IMG_LINK_EL_SEL = `.${IMG_LINK_EL_CLASS}`
+const FANCYBOX_GALLERY = 'artalk-gallery'
 
 export interface ArtalkLightboxPluginOptions {
   lightGallery?: {
@@ -26,9 +27,20 @@ export interface ArtalkLightboxPluginOptions {
 }
 
 export const ArtalkLightboxPlugin: ArtalkPlugin<ArtalkLightboxPluginOptions> = (ctx, opts) => {
+  let cachedDeps: LightboxDeps | null = null
+  let boundFancyboxUI: FancyboxUI | null = null
+  let destroyed = false
+
   // add artalk event listener
   ctx.on('list-loaded', async () => {
-    const deps = await getDeps(opts)
+    if (!cachedDeps || Object.keys(cachedDeps).length === 0) {
+      cachedDeps = await getDeps(opts)
+    }
+    if (destroyed) return
+
+    const deps = cachedDeps
+    const fancyboxUI = deps.fancyBox ? resolveFancyboxUI(deps.fancyBox) : null
+    const config = opts?.config || window.ATK_LIGHTBOX_CONF || {}
 
     const $imgLinks: HTMLAnchorElement[] = []
     const $contents = new Set<HTMLElement>()
@@ -44,6 +56,13 @@ export const ArtalkLightboxPlugin: ArtalkPlugin<ArtalkLightboxPluginOptions> = (
           $imgLink.setAttribute('class', IMG_LINK_EL_CLASS)
           $imgLink.setAttribute('href', $img.src)
           $imgLink.setAttribute('data-src', $img.src)
+
+          if (fancyboxUI) {
+            $imgLink.setAttribute('data-fancybox', FANCYBOX_GALLERY)
+            if ($img.alt) {
+              $imgLink.setAttribute('data-caption', $img.alt)
+            }
+          }
 
           // set image size for PhotoSwipe
           if (deps.photoSwipe) {
@@ -73,7 +92,7 @@ export const ArtalkLightboxPlugin: ArtalkPlugin<ArtalkLightboxPluginOptions> = (
       $contents.forEach((el) => {
         deps.lightGallery!(el, {
           selector: IMG_LINK_EL_SEL,
-          ...(opts?.config || window.ATK_LIGHTBOX_CONF || {}),
+          ...config,
         })
       })
     }
@@ -93,27 +112,40 @@ export const ArtalkLightboxPlugin: ArtalkPlugin<ArtalkLightboxPluginOptions> = (
 
     if (deps.photoSwipe) {
       // PhotoSwipe
-      // @see https://github.com/dimsemenov/photoswipe
+      // @see https://photoswipe.com/getting-started/
       const lightbox = new deps.photoSwipe({
         gallery: `.atk-content`,
         showHideAnimationType: 'fade',
         thumbSelector: `${IMG_LINK_EL_SEL}`,
         children: `${IMG_LINK_EL_SEL}`,
         pswpModule: opts?.photoSwipe!.pswpModule,
-        ...(opts?.config || window.ATK_LIGHTBOX_CONF || {}),
+        ...config,
       })
       lightbox.init()
     }
 
-    if (deps.fancyBox) {
-      // Fancybox
+    if (fancyboxUI) {
+      // @fancyapps/ui (Fancybox v4+)
+      // @see https://fancyapps.com/fancybox/
+      const $container = ctx.getEl()
+      fancyboxUI.unbind?.($container)
+      fancyboxUI.bind($container, IMG_LINK_EL_SEL, config)
+      boundFancyboxUI = fancyboxUI
+    } else if (deps.fancyBox) {
+      // Legacy Fancybox v3 (jQuery)
       // @see https://github.com/fancyapps/fancybox
       if (!window.$)
         throw new Error('Fancybox requires jQuery which is available in window global scope')
       if (!window.$.fancybox) deps.fancyBox(window.$)
-      window
-        .$(`.artalk .atk-list ${IMG_LINK_EL_SEL}`, opts?.config || window.ATK_LIGHTBOX_CONF)
-        .fancybox()
+      window.$(`.artalk .atk-list ${IMG_LINK_EL_SEL}`).fancybox(config)
+    }
+  })
+
+  ctx.on('unmounted', () => {
+    destroyed = true
+    if (boundFancyboxUI) {
+      boundFancyboxUI.unbind?.(ctx.getEl())
+      boundFancyboxUI = null
     }
   })
 }

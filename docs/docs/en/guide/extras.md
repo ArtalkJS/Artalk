@@ -1,3 +1,3 @@
-# 📚 Further reading
+# Further Reading
 
-【TODO】
+To be added.

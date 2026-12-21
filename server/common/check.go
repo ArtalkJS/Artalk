@@ -23,9 +23,9 @@ func LoginGuard(app *core.App, handler func(*fiber.Ctx, entity.User) error) fibe
 	return func(c *fiber.Ctx) error {
 		user, err := GetUserByReq(app, c)
 		if err != nil {
-			msg := i18n.T("Login required")
+			msg := i18n.T("Sign-in is required")
 			if errors.Is(err, ErrTokenInvalidFromDate) {
-				msg = i18n.T("Your authentication token has expired. Please try signing in again.")
+				msg = i18n.T("Your session expired. Sign in again.")
 			}
 			return RespError(c, 401, msg, Map{"need_auth_login": true})
 		}

@@ -1,99 +1,94 @@
 # Image Upload
 
-Artalk provides an image upload feature with options to limit image size, upload frequency, and more. You can also integrate with UpGit to upload images to image hosting services.
+Artalk supports image uploads with file size limits and rate limits. You can store images locally on the server or upload them to an external image host with UpGit.
 
-You can modify this configuration in the settings interface of the [Dashboard](../frontend/sidebar.md#settings), or configure it through [configuration files](./config.md#image-upload-img_upload) or [environment variables](../env.md#image-upload).
+You can edit this configuration in [Dashboard Settings](../frontend/sidebar.md#settings), in the [configuration file](./config.md), or with [environment variables](../env.md#image-upload).
 
 ## Configuration File
 
-The complete `img_upload` configuration is as follows:
+Full `img_upload` configuration:
 
 ```yaml
 # Image Upload
 img_upload:
-  enabled: true # Master Switch
-  path: ./data/artalk-img/ # Image storage path
-  max_size: 5 # Image size limit (Unit: MB)
-  public_path: null # Specify the base URL for image links (default is "/static/images/")
-  # Use UpGit to upload images to GitHub or image hosting services
+  enabled: true # Enable image uploads
+  path: ./data/artalk-img/ # Local storage directory
+  max_size: 5 # Maximum file size in MB
+  public_path: null # Base URL for image links (defaults to "/static/images/")
+  # Upload images to GitHub or an image host with UpGit
   upgit:
     enabled: false # Enable UpGit
     exec: upgit -c <upgit configuration file path> -t /artalk-img
-    del_local: true # Delete local images after uploading
+    del_local: true # Delete the local image after upload
 ```
 
-## Using UpGit to Upload to Image Hosting Services
+## Upload to Image Hosts with UpGit
 
-[UpGit](https://github.com/pluveto/upgit) supports uploading images to various image hosting services or code repositories such as GitHub, Gitee, Tencent Cloud COS, Qiniu Cloud, UpYun, SM.MS, and more.
+[UpGit](https://github.com/pluveto/upgit) uploads images to GitHub, Gitee, Tencent Cloud COS, Qiniu Cloud, Upyun, SM.MS, and other hosts.
 
-First, download UpGit and complete the configuration for your target image hosting service according to the [README.md](https://github.com/pluveto/upgit).
-
-Then, add UpGit to the system's environment variables by adding the following to `~/.bashrc`:
+1. Download UpGit and configure your target image host by following the [UpGit README](https://github.com/pluveto/upgit).
+2. Add the UpGit binary directory to `PATH` in `~/.bashrc`, or move the binary into `/usr/bin`:
 
 ```bash
 export PATH=$PATH:/path/to/upgit
 ```
 
-(Or move it directly to `/usr/bin`)
-
-Finally, fill in the UpGit startup parameters in Artalk's `img_upload.upgit` field:
+3. Set the UpGit command options in `img_upload.upgit`:
 
 ```yaml
 upgit:
   enabled: true # Enable UpGit
   exec: upgit -c <upgit configuration file path> -t /artalk-img
-  del_local: true # Delete local images after uploading
+  del_local: true # Delete the local image after upload
 ```
 
-::: warning Update Notice
-Starting from version `v2.8.4`, to enhance security, Artalk no longer allows specifying the UpGit executable file path. Please add it to the system's environment variables. :)
+::: warning Security Change in v2.8.4
+Place `upgit` in `PATH` before starting Artalk. Starting in `v2.8.4`, Artalk rejects custom executable paths in `exec` for security.
 :::
 
-### Mounting UpGit with Docker
+### Mount UpGit in Docker
 
-If you are deploying Artalk with Docker, you can mount the UpGit executable to the container:
+If you run Artalk with Docker, mount the `upgit` binary into the container:
 
 ```bash
 docker run -d --name artalk -v /path/to/upgit:/usr/bin/upgit -v /path/to/artalk:/app/data -p 8080:23366 artalk
 ```
 
-## Upload Frequency Limit
+## Upload Rate Limit
 
-The frequency limit follows the `captcha` configuration. When the limit is exceeded, a captcha will be prompted.
+Image uploads share the rate limit configured under `captcha`. When a visitor exceeds the limit, Artalk shows a CAPTCHA challenge.
 
-Refer to: [Backend · Captcha](./captcha.md)
+Read [CAPTCHA](./captcha.md) for details.
 
 ## Path
 
-`img_upload.path` is the "local storage directory" path for uploaded image files. This directory will be mapped by Artalk to be accessible at:
+`img_upload.path` sets the local directory where the Artalk server saves uploaded images. Artalk serves this directory at:
 
 ```
-http://<backend address>/static/images/
+http://<server address>/static/images/
 ```
 
 ## Public Path
 
-The default value for `img.public_path` is: `/static/images/`
+`img_upload.public_path` defaults to `/static/images/`.
 
-When this item is a "relative path", for example: `/static/images/`, the HTML tag for the uploaded image on the frontend will be:
+If `public_path` is a relative path such as `/static/images/`, the Artalk client renders image URLs relative to `conf.server`:
 
 ```html
-<img src="http://<backend address>/static/images/1.png" />
+<img src="http://<server address>/static/images/1.png" />
 ```
 
-Note: The `<backend address>` is configured in the frontend `conf.server`.
-
-When this item is a "complete URL path", for example: `https://cdn.github.com/img/`, the image tag will be:
+If `public_path` is a full URL such as `https://cdn.github.com/img/`, the Artalk client uses that URL directly:
 
 ```html
 <img src="https://cdn.github.com/img/1.png" />
 ```
 
-Tip: This configuration can be used in scenarios such as load balancing.
+Use a full URL when you serve uploaded images from a CDN or behind a load balancer.
 
-## Custom Upload API on the Frontend
+## Custom Client Upload Handler
 
-The frontend provides the `imgUploader` configuration option, allowing you to customize the API for image upload requests, for example:
+Set the `imgUploader` option in the Artalk client to send image uploads to your own API:
 
 ```js
 Artalk.init({
@@ -111,4 +106,4 @@ Artalk.init({
 })
 ```
 
-Refer to: [Frontend Configuration Documentation](../frontend/config.md#imguploader)
+Read [Client Configuration](../frontend/config.md#imguploader) for details.

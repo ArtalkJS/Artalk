@@ -44,7 +44,7 @@ func importArtrans(tx *gorm.DB, params *ImportParams, comments []*entity.Artran)
 	isTrue := func(val string) bool { return val == "true" || val == "1" }
 
 	if len(comments) == 0 {
-		return fmt.Errorf("%s", i18n.T("No comment"))
+		return fmt.Errorf("%s", i18n.T("No comments yet"))
 	}
 
 	if params.TargetSiteURL != "" && !utils.ValidateURL(params.TargetSiteURL) {

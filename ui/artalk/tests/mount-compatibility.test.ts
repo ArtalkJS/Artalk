@@ -308,9 +308,7 @@ describe('existing API and plugin compatibility', () => {
     })
     editor.getUI().$textarea.dispatchEvent(drop)
     editor.submit()
-    expect(editor.getUI().$notifyWrap.textContent).toContain(
-      'Please wait for the image upload to finish.',
-    )
+    expect(editor.getUI().$notifyWrap.textContent).toContain('Wait for the image upload to finish.')
 
     const url = 'https://example.com/one.png'
     first.resolve(url)
@@ -602,7 +600,7 @@ describe('existing API and plugin compatibility', () => {
     const original = JSON.stringify(packs)
     const artalk = await initialize(mockApi(), { emoticons: packs })
     const root = artalk.getEl()
-    root.querySelector<HTMLElement>('[aria-label="Emoji"]')!.click()
+    root.querySelector<HTMLElement>('[aria-label="Emoticons"]')!.click()
     await vi.waitFor(() =>
       expect(
         [...root.querySelectorAll('.atk-grp')].map((group) => group.getAttribute('data-grp-name')),

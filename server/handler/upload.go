@@ -46,7 +46,7 @@ func Upload(app *core.App, router fiber.Router) {
 	router.Post("/upload", common.LimiterGuard(app, func(c *fiber.Ctx) error {
 		// 功能开关 (管理员始终开启)
 		if !app.Conf().ImgUpload.Enabled && !common.CheckIsAdminReq(app, c) {
-			return common.RespError(c, 403, i18n.T("Image upload forbidden"), common.Map{
+			return common.RespError(c, 403, i18n.T("Image upload is disabled"), common.Map{
 				"img_upload_enabled": false,
 			})
 		}
@@ -113,7 +113,7 @@ func Upload(app *core.App, router fiber.Router) {
 			// "image/svg+xml",
 		}
 		if !utils.ContainsStr(allowMines, fileMine) {
-			return common.RespError(c, 400, i18n.T("Unsupported formats"))
+			return common.RespError(c, 400, i18n.T("Unsupported file format"))
 		}
 
 		// 图片文件名
@@ -175,7 +175,7 @@ func Upload(app *core.App, router fiber.Router) {
 				}
 
 				log.Error("[IMG_UPLOAD] [upgit] upgit output: ", upgitURL)
-				return common.RespError(c, 500, i18n.T("Upload image via {{method}} failed", Map{"method": "upgit"}))
+				return common.RespError(c, 500, i18n.T("Image upload via {{method}} failed", Map{"method": "upgit"}))
 			}
 
 			// 上传成功，删除本地文件

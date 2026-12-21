@@ -179,11 +179,13 @@ func getMarkdown(metas []meta.OptionsMeta, templateFile string) string {
 		md += fmt.Sprintf("## %s\n\n", root.Title)
 		md += "| " + strings.Join(tableFields, " | ") + " |\n"
 		md += fmt.Sprintln("| --- | --- | --- | --- |")
+		isZh := strings.HasPrefix(strings.ToLower(locale), "zh")
+		optionsPrefix := lo.If(isZh, "(可选：`[").Else("(options: `[")
 		for _, m := range items {
-			if m.Title == "Enabled" {
+			if isZh && m.Title == "Enabled" {
 				m.Title = "启用"
 			}
-			options := lo.If(len(m.Options) > 0, "(可选：`["+strings.Join(lo.Map(m.Options, func(o string, _ int) string { return strconv.Quote(o) }), ", ")+"]`) ").Else("")
+			options := lo.If(len(m.Options) > 0, optionsPrefix+strings.Join(lo.Map(m.Options, func(o string, _ int) string { return strconv.Quote(o) }), ", ")+"]`) ").Else("")
 			desc := lo.If(m.Desc != "", "("+m.Desc+") ").Else("")
 
 			defaultValue := m.Default

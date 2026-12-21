@@ -8,8 +8,8 @@ import (
 func NewGenCommand() *cobra.Command {
 	genCmd := &cobra.Command{
 		Use:   "gen <TYPE> <DEST>",
-		Short: "A collection of several useful generators",
-		Long:  "Generate some content\ne.g. `artalk gen config ./artalk.yml`",
+		Short: "Generate configuration files and assets",
+		Long:  "Generate a file from a template, for example `artalk gen config ./artalk.yml`.",
 		Args:  cobra.RangeArgs(1, 2),
 		Run: func(cmd *cobra.Command, args []string) {
 			var (

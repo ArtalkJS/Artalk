@@ -63,7 +63,7 @@ func AuthMergeApply(app *core.App, router fiber.Router) {
 				return common.RespError(c, 429, "Too many password attempts")
 			}
 			if !user.CheckPassword(p.Password) {
-				return common.RespError(c, 403, i18n.T("Password is incorrect"))
+				return common.RespError(c, 403, i18n.T("Incorrect password"))
 			}
 		} else if ok, resp := CheckEmailVerifyCode(app, c, user.Email, p.Code); !ok {
 			return resp

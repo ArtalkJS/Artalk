@@ -33,7 +33,7 @@ export const GreyCardsFeature: React.FC = () => {
         <a
           className="section-learn-more"
           target="_blank"
-          href="https://artalk.js.org/zh/guide/deploy.html"
+          href={t('deploy_docker_link')}
           rel="noreferrer"
         >
           {t('learn_more')}

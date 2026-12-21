@@ -1,25 +1,23 @@
-# Captcha
+# CAPTCHA
 
-Artalk comes with a built-in image captcha feature, allowing you to configure operation frequency limits that activate the captcha when exceeded.
+Artalk includes a built-in image CAPTCHA with rate limits. When an IP address exceeds the action limit, Artalk requires a CAPTCHA challenge.
 
-Additionally, you can integrate various verification service providers to gain diversified verification functionality.
+Artalk also supports third-party CAPTCHA providers: Turnstile, reCAPTCHA, hCaptcha, GeeTest, and Cap.
 
-Currently, Artalk supports: Turnstile, reCAPTCHA, hCaptcha, Geetest, and Cap.
-
-You can modify these settings in the [Dashboard](../frontend/sidebar.md#Settings) or via the [configuration file](./config.md#captcha) or [environment variables](../env.md#captcha).
+You can edit this configuration in [Dashboard Settings](../frontend/sidebar.md#settings), in the [configuration file](./config.md#captcha-captcha), or with [environment variables](../env.md#captcha).
 
 ## Configuration File
 
-The full `captcha` configuration is as follows:
+Full `captcha` configuration:
 
 ```yaml
-# Captcha
+# CAPTCHA
 captcha:
-  enabled: true # Master switch
-  always: false # Always require captcha
-  captcha_type: image # Type of captcha
-  action_limit: 3 # Number of actions required to activate captcha
-  action_reset: 60 # Timeout to reset action counter (unit: s, set to -1 to never reset)
+  enabled: true # Enable CAPTCHA
+  always: false # Require CAPTCHA on every action
+  captcha_type: image # CAPTCHA provider
+  action_limit: 3 # Number of actions allowed before requiring CAPTCHA
+  action_reset: 60 # Seconds before resetting the action counter (-1 disables reset)
   # Turnstile
   # (https://www.cloudflare.com/products/turnstile/)
   turnstile:
@@ -34,7 +32,7 @@ captcha:
   hcaptcha:
     site_key: ''
     secret_key: ''
-  # Geetest (https://www.geetest.com)
+  # GeeTest (https://www.geetest.com)
   geetest:
     captcha_id: ''
     captcha_key: ''
@@ -45,18 +43,20 @@ captcha:
     api_endpoint: ''
 ```
 
-- **always**: When set to `true`, captcha is always required.
-- **captcha_type**: Type of captcha, options include: `image`, `turnstile`, `recaptcha`, `hcaptcha`, `geetest`, `capjs`.
-- **action_limit**: The number of actions required to activate the captcha.
-- **action_reset**: When the time exceeds this value, the action counter resets. Unit is seconds; set to `-1` to never reset.
+Option reference:
 
-Note: When `always` is enabled, `action_limit` and `action_reset` configurations are ignored.
+- `always`: Requires a CAPTCHA on every action when set to `true`.
+- `captcha_type`: Provider to use: `image`, `turnstile`, `recaptcha`, `hcaptcha`, `geetest`, or `capjs`.
+- `action_limit`: Number of actions allowed before Artalk requires a CAPTCHA.
+- `action_reset`: Seconds before the action counter resets. Set to `-1` to never reset.
+
+When `always` is `true`, Artalk ignores `action_limit` and `action_reset`.
 
 ## Configuration Examples
 
 ### Example 1
 
-Within a 60-second time frame, if the number of actions exceeds 3, captcha will be required:
+Require a CAPTCHA after 3 actions within 60 seconds:
 
 ```yaml
 captcha:
@@ -64,11 +64,11 @@ captcha:
   action_reset: 60
 ```
 
-The counter will automatically reset after 60 seconds, allowing for 3 more actions without requiring a captcha.
+After 60 seconds, the counter resets and the visitor gets 3 more actions without a CAPTCHA.
 
 ### Example 2
 
-Regardless of the time frame, if the number of actions from an IP address exceeds 5, captcha will be required:
+Require a CAPTCHA after 5 actions from an IP address, with no time reset:
 
 ```yaml
 captcha:
@@ -78,32 +78,30 @@ captcha:
 
 ### Example 3
 
-Always require captcha, regardless of the number of actions:
+Require a CAPTCHA on every action:
 
 ```yaml
 captcha:
   always: true
 ```
 
-## Definition of Actions
+## What Counts as an Action
 
-Each "comment, vote, image upload, password verification" by an IP address counts as an "action."
+Each comment, vote, image upload, or password check from an IP address counts as one action.
 
 ## Turnstile
 
-[Turnstile](https://www.cloudflare.com/zh-cn/products/turnstile/) is a verification service from Cloudflare. You can obtain the `site_key` and `secret_key` from the CF dashboard, then fill in these keys in the Artalk settings and change `captcha_type` to `turnstile`.
-
-Illustrations:
+[Turnstile](https://www.cloudflare.com/products/turnstile/) is a CAPTCHA service from Cloudflare. Get `site_key` and `secret_key` from the Cloudflare dashboard, enter them in Dashboard Settings, and set `captcha_type` to `turnstile`.
 
 <img src="/images/captcha/cf-turnstile-1.png" width="400px">
 
 <img src="/images/captcha/cf-turnstile-2.png" width="400px">
 
-Corresponding configuration file:
+Configuration file:
 
 ```yaml
 captcha:
-  # Omit other configurations...
+  # Other options omitted...
   captcha_type: turnstile
   turnstile:
     site_key: ''
@@ -112,51 +110,51 @@ captcha:
 
 ## reCAPTCHA
 
-[reCAPTCHA](https://developers.google.com/recaptcha) is a verification service from Google, and Artalk supports reCAPTCHA v3. You can obtain the `site_key` and `secret_key` from the Google developer dashboard, then fill in these keys in the Artalk settings and change `captcha_type` to `recaptcha`.
+[reCAPTCHA](https://developers.google.com/recaptcha) is a CAPTCHA service from Google. Artalk supports reCAPTCHA v3. Get `site_key` and `secret_key` from the Google reCAPTCHA console, enter them in Dashboard Settings, and set `captcha_type` to `recaptcha`.
 
-Corresponding configuration file:
+Configuration file:
 
 ```yaml
 captcha:
-  # Omit other configurations...
+  # Other options omitted...
   captcha_type: recaptcha
   recaptcha:
     site_key: ''
     secret_key: ''
 ```
 
-Note: Accessing Google APIs from within China may require configuring a system proxy.
+If your host cannot reach Google APIs directly, configure a system proxy before starting Artalk.
 
-Google provides test keys for reCAPTCHA: [see here](https://developers.google.com/recaptcha/docs/faq?hl=en#id-like-to-run-automated-tests-with-recaptcha.-what-should-i-do).
+For automated testing, use Google's [reCAPTCHA test keys](https://developers.google.com/recaptcha/docs/faq?hl=en#id-like-to-run-automated-tests-with-recaptcha.-what-should-i-do).
 
 ## hCaptcha
 
-[hCaptcha](https://www.hcaptcha.com/) is a verification service. You can obtain the `site_key` and `secret_key` from its official website, then fill in these keys in the Artalk settings and change `captcha_type` to `hcaptcha`.
+[hCaptcha](https://www.hcaptcha.com/) is an independent CAPTCHA service. Get `site_key` and `secret_key` from the hCaptcha dashboard, enter them in Dashboard Settings, and set `captcha_type` to `hcaptcha`.
 
-Corresponding configuration file:
+Configuration file:
 
 ```yaml
 captcha:
-  # Omit other configurations...
+  # Other options omitted...
   captcha_type: hcaptcha
   hcaptcha:
     site_key: ''
     secret_key: ''
 ```
 
-hCaptcha provides test keys: [see here](https://docs.hcaptcha.com/#integration-testing-test-keys).
+For automated testing, use [hCaptcha test keys](https://docs.hcaptcha.com/#integration-testing-test-keys).
 
-## Geetest
+## GeeTest
 
-Artalk supports integrating [Geetest](https://www.geetest.com/adaptive-captcha) for advanced behavior verification.
+Artalk supports [GeeTest](https://www.geetest.com/adaptive-captcha) v4 behavioral CAPTCHA.
 
-First, register an account on the Geetest website to obtain the `captcha_id` and `captcha_key`, then modify the configuration in the Artalk settings and change `captcha_type` to `geetest`.
+Register an account on GeeTest to get `captcha_id` and `captcha_key`. Enter them in Dashboard Settings and set `captcha_type` to `geetest`.
 
-Corresponding configuration file:
+Configuration file:
 
 ```yaml
 captcha:
-  # Omit other configurations...
+  # Other options omitted...
   captcha_type: geetest
   geetest:
     captcha_id: ''
@@ -165,9 +163,9 @@ captcha:
 
 ## Cap
 
-[Cap](https://capjs.js.org/guide/standalone/) is a self-hosted verification service. Artalk connects to Cap Standalone and checks each token on the server.
+[Cap](https://capjs.js.org/guide/standalone/) is a self-hosted verification service. Artalk connects to Cap Standalone and verifies each token on the server.
 
-Deploy Cap Standalone with Redis or Valkey. Set `ENABLE_ASSETS_SERVER=true` so Cap serves the widget and WebAssembly files. Create a site key in the Cap dashboard, then set:
+Deploy Cap Standalone with Redis or Valkey. Set `ENABLE_ASSETS_SERVER=true` so that Cap serves the widget and WebAssembly files. Create a site key in the Cap dashboard, then set these options:
 
 ```yaml
 captcha:
@@ -178,8 +176,8 @@ captcha:
     api_endpoint: 'https://cap.example.com'
 ```
 
-Use the Cap server URL for `api_endpoint`, without the site key or `/siteverify` path. Both the browser and Artalk must reach this URL. Use HTTPS when Artalk uses HTTPS. Keep the secret key on the server. If you restrict origins in Cap, allow the Artalk server origin that hosts the verification frame.
+Set `api_endpoint` to the Cap server URL without the site key or `/siteverify` path. Both the browser and the Artalk server must reach this URL. Use HTTPS when Artalk uses HTTPS. Keep the secret key on the server. If you restrict origins in Cap, allow the Artalk server origin that hosts the verification frame.
 
-This integration was tested with Cap Standalone 3.1.13, widget 0.1.58, and WebAssembly 0.0.8. Set `WIDGET_VERSION=0.1.58` and `WASM_VERSION=0.0.8` in Cap to pin these assets. Cap downloads them on the server; the browser loads them from your Cap URL.
+This integration was tested with Cap Standalone 3.1.13, widget 0.1.58, and WebAssembly 0.0.8. Set `WIDGET_VERSION=0.1.58` and `WASM_VERSION=0.0.8` in Cap to pin these assets. Cap downloads them on the server. The browser loads them from your Cap URL.
 
-Cap adds work for automated clients. It does not guarantee that a visitor is human. Keep Artalk's rate limits and moderation enabled as needed.
+Cap adds work for automated clients, but it does not guarantee that a visitor is human. Keep Artalk rate limits and comment moderation enabled.

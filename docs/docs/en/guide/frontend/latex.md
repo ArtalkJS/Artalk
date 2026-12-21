@@ -1,6 +1,6 @@
 # LaTeX
 
-For academic websites, LaTeX support is essential. You can use [Katex](https://katex.org/), a widely-used LaTeX syntax parser in the frontend, to implement this functionality. To maintain simplicity, Artalk does not natively include LaTeX syntax parsing capabilities. However, you can manually incorporate Katex and the Artalk Katex plugin into your page to enable LaTeX syntax support in the comment system.
+Academic websites often need LaTeX math rendering. To stay lightweight, Artalk does not bundle a LaTeX parser. You can add [KaTeX](https://katex.org/) and the Artalk KaTeX plugin to your page to enable LaTeX syntax in comments.
 
 ::: code-group
 
@@ -28,7 +28,7 @@ Artalk.use(ArtalkKatexPlugin)
 
 :::
 
-You can post a comment:
+Post a comment with a LaTeX formula:
 
 ```md
 $$
@@ -36,6 +36,6 @@ P(A|B_1, B_2, \ldots, B_n) = \frac{P(B_1, B_2, \ldots, B_n|A) \cdot P(A)}{P(B_1,
 $$
 ```
 
-Check the result:
+Rendered result:
 
 ![](/images/latex-support/1.png)

@@ -1,6 +1,6 @@
-# Page View Statistics
+# Page Views
 
-Artalk integrates built-in page view and comment count statistics, allowing you to display the page's view count and comment count within the page.
+Artalk includes built-in page view and comment count statistics. Add these elements to display the page view count and comment count on a page:
 
 ```html
 Views: <span class="artalk-pv-count"></span>
@@ -9,7 +9,7 @@ Comments: <span class="artalk-comment-count"></span>
 
 ## Loading Placeholder
 
-Artalk requires some time to load. You can add a placeholder within the elements displaying the statistics:
+Artalk takes a short time to load counts. You can place fallback text inside the counter element:
 
 ```html
 <span class="artalk-pv-count">Loading...</span>
@@ -17,9 +17,9 @@ Artalk requires some time to load. You can add a placeholder within the elements
 
 ## Loading Statistics for Multiple Pages Simultaneously
 
-For instance, on an article list page, you can display the view count and comment count for each article.
+On an article list page, you can show the view count and comment count for each article.
 
-When on the article list page, simply call the `Artalk.loadCountWidget` function without `Artalk.init` (loading the comment list will increment the page view count by 1).
+Call `Artalk.loadCountWidget` without calling `Artalk.init`. Loading the comment list increments the page view count by 1.
 
 <!-- prettier-ignore-start -->
 
@@ -35,7 +35,7 @@ Artalk.loadCountWidget({
 
 <!-- prettier-ignore-end -->
 
-Then place multiple elements with the class `artalk-pv-count`, using the attribute `data-page-key` to specify the page to query:
+Place elements with the `artalk-pv-count` class and set `data-page-key` to the page path to query:
 
 ```html
 <span class="artalk-pv-count" data-page-key="/test/1.html"></span>
@@ -43,7 +43,7 @@ Then place multiple elements with the class `artalk-pv-count`, using the attribu
 <span class="artalk-pv-count" data-page-key="/test/3.html"></span>
 ```
 
-The same applies for comment count queries:
+Use the same pattern for comment counts:
 
 ```html
 <span class="artalk-comment-count" data-page-key="/test/1.html"></span>
@@ -53,7 +53,7 @@ The same applies for comment count queries:
 
 ## Custom Element Selectors
 
-You can specify element selectors for displaying page views and comment counts through the `pvEl` and `countEl` configuration options:
+Use `pvEl` and `countEl` to set custom selectors for page views and comment counts:
 
 ```js
 Artalk.init({
@@ -64,7 +64,7 @@ Artalk.init({
 
 ## Custom `data-page-key` Attribute Name
 
-The default value for the `statPageKeyAttr` configuration option is `data-page-key`. Artalk uses this attribute name to query the specified page. To facilitate adaptation with blog themes, you can customize the attribute name, for example, replacing it with `data-path`:
+The default value of `statPageKeyAttr` is `data-page-key`. Artalk reads this attribute to query the target page. To match your blog theme, change it to another attribute name, for example `data-path`:
 
 ```js
 Artalk.loadCountWidget({
@@ -72,18 +72,18 @@ Artalk.loadCountWidget({
 })
 ```
 
-In this case, the corresponding HTML code should be as follows:
+Update the HTML elements to use `data-path`:
 
 ```html
 <span class="artalk-pv-count" data-path="/test/1.html"></span>
 ```
 
-Thus, the value of the `data-path` attribute will be used to query the specified page.
+Artalk then reads `data-path` to query the target page.
 
-## Automatic page registration and abuse protection
+## Automatic Page Registration and Abuse Protection
 
-Pages are still registered automatically on their first visit and start accumulating views without manual setup. To limit database writes from random page keys, each server process allows PV requests to create up to 60 pages per IP and 600 pages in total per one-minute window, shared across sites. These quotas are independent of captcha settings.
+Artalk registers a page automatically on its first visit and counts its views with no manual setup. To limit database writes from random page keys, each server process allows PV requests to create up to 60 pages per IP and 600 pages total per minute across all sites. These quotas are independent of CAPTCHA configuration.
 
-Once a quota is reached, that new-page registration is skipped and the request returns a PV of 0 without prompting for a captcha. A later visit can try again after the window resets; skipped views are not counted retroactively. Existing pages continue accumulating views, and comment submissions follow their existing validation flow. Behind a reverse proxy, configure trusted proxies correctly so the server can identify visitors' IP addresses.
+When a quota is reached, Artalk skips the new-page registration and returns a PV of 0 without prompting for a CAPTCHA. A later visit can try again after the one-minute window resets, and skipped views are not added retroactively. Existing pages continue counting views, and comment submissions follow their normal flow. Behind a reverse proxy, configure trusted proxies so the server can read real visitor IP addresses.
 
-The control center page list shows only pages with comments, including pages with only pending comments. Filtering does not delete records or change page views, votes, or other statistics. The page list API keeps `has_comments` optional: omitting it still returns all pages for existing clients.
+The Dashboard page list shows only pages with comments, including pages with only pending comments. Filtering does not delete records or change page views, votes, or other statistics. The page list API keeps `has_comments` optional, so omitting it still returns all pages for existing clients.

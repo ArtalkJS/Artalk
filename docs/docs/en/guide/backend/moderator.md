@@ -1,18 +1,18 @@
 # Comment Moderation
 
-Artalk supports multiple comment filtering methods to intercept spam comments. It offers integration with online APIs like Akismet, Tencent Cloud Content Safety, Alibaba Cloud Content Safety, and local offline keyword libraries. You can further enhance comment moderation by combining it with the [captcha](./captcha.md) feature, making it hard for spam comments to get through.
+Artalk blocks spam comments with online moderation APIs and local keyword filters. Supported online services are Akismet, Tencent Cloud Text Content Safety, and Alibaba Cloud Content Safety. Combine moderation with [CAPTCHA](./captcha.md) for stronger spam protection.
 
-You can modify this configuration in the settings interface of the [Dashboard](../frontend/sidebar.md#settings), or configure it through [configuration files](./config.md#comment-moderation-moderator) or [environment variables](../env.md#comment-moderation).
+You can edit this configuration in [Dashboard Settings](../frontend/sidebar.md#settings), in the [configuration file](./config.md#comment-moderation-moderator), or with [environment variables](../env.md#comment-moderation).
 
 ## Configuration File
 
-The complete `moderator` configuration is as follows:
+Full `moderator` configuration:
 
 ```yaml
 # Comment Moderation
 moderator:
-  pending_default: false # New comments default to "pending review" status
-  api_fail_block: false # Intercept comments even if the spam detection API request fails
+  pending_default: false # Hold all new comments for review
+  api_fail_block: false # Hold comments if the moderation API request fails
   # akismet.com anti-spam
   akismet_key: ''
   # Tencent Cloud Text Content Safety (tms)
@@ -27,19 +27,19 @@ moderator:
     access_key_id: ''
     access_key_secret: ''
     region: cn-shanghai
-  # Keyword library filtering
+  # Keyword filtering
   keywords:
     enabled: false
-    pending: false # Set to pending review if matched
-    files: # Support multiple keyword files
+    pending: false # Hold matched comments for review
+    files: # Supports multiple keyword files
       - './data/keyword_1.txt'
-    file_sep: "\n" # Keyword file content separator
+    file_sep: "\n" # Separator between keywords in the file
     replace_to: 'x' # Replacement character
 ```
 
 ## Default Pending Mode
 
-Enable new comments to default to "pending review" status:
+Set `pending_default` to `true` to hold every new comment for manual review:
 
 ```yaml
 moderator:
@@ -48,11 +48,11 @@ moderator:
 
 ## Akismet
 
-[Akismet](https://akismet.com/) is a globally recognized anti-spam API provided by WordPress, particularly effective against English spam comments. Akismet offers a free Personal version suitable for personal blog sites.
+[Akismet](https://akismet.com/) is an anti-spam API from Automattic that works well for English spam comments. Its Personal plan is free for non-commercial personal blogs.
 
 ![](/images/akismet/1.png)
 
-You can easily apply for an `akismet_key` on the [Akismet official website](https://akismet.com/) and fill it in the configuration file to enable Akismet spam filtering.
+Get an API key from [Akismet](https://akismet.com/) and set `akismet_key` in your configuration file:
 
 ![](/images/akismet/2.png)
 
@@ -63,9 +63,9 @@ moderator:
 
 ## Tencent Cloud Text Content Safety
 
-Refer to: [Tencent Cloud Documentation](https://cloud.tencent.com/document/product/1124/64508)
+Read the [Tencent Cloud documentation](https://cloud.tencent.com/document/product/1124/64508) to enable Text Content Safety.
 
-After enabling "Text Content Safety", add a Secret with permissions in "Access Management" - "API Key Management", and fill in the configuration:
+In the Tencent Cloud Console, open Access Management > API Key Management, create a key pair with moderation permissions, and set it in your configuration file:
 
 ```yaml
 moderator:
@@ -78,9 +78,9 @@ moderator:
 
 ## Alibaba Cloud Content Safety
 
-Refer to: [Alibaba Cloud Documentation](https://help.aliyun.com/document_detail/28417.html)
+Read the [Alibaba Cloud documentation](https://help.aliyun.com/document_detail/28417.html) to enable Content Safety.
 
-After enabling "Alibaba Cloud Content Safety", create an Access Key in the Alibaba Cloud backend and fill in the configuration:
+In the Alibaba Cloud Console, create an Access Key and set it in your configuration file:
 
 ```yaml
 moderator:
@@ -91,29 +91,30 @@ moderator:
     region: cn-shanghai
 ```
 
-## Keyword Library Filtering
+## Keyword Filtering
 
-If you prefer not to rely on remote APIs, you can configure and import keyword files locally to let Artalk detect spam comments based on keywords:
+If you do not want to call a remote API, configure local keyword files so that Artalk filters comments offline:
 
 ```yaml
 moderator:
   keywords:
     enabled: true
-    pending: false # Set to pending review if matched
-    files: # Support multiple keyword files
+    pending: false # Hold matched comments for review
+    files: # Supports multiple keyword files
       - ./data/keyword_1.txt
-    file_sep: "\n" # Keyword file content separator
+    file_sep: "\n" # Separator between keywords in the file
     replace_to: 'x' # Replacement character
 ```
 
-- **pending**: Whether to set the comment to pending review status upon successful match.
-- **files**: Keyword files. Multiple files are allowed, and Artalk will merge the keyword libraries upon startup.
-- **file_sep**: Keyword file content separator. For example, if each line in the file contains a keyword, set this item to `\n`.
-  The value cannot be empty. The dashboard displays line feeds, carriage returns, and tabs as `\n`, `\r`, and `\t`. Enter `\\n` when the separator must be the literal characters `\n`.
-- **replace_to**: Replacement character. For example, if this item is set to `x`, you can set `pending` to `false`, allowing the comment to pass review automatically, but the matched keywords will be replaced with `x`, resulting in `fxxk` or `xxxx`.
+Option reference:
 
-Note: It is recommended not to use `*` asterisk as `replace_to` because it conflicts with the Markdown bold syntax.
+- `pending`: Holds matched comments for review when set to `true`.
+- `files`: Paths to keyword files. Artalk merges all listed files when the server starts.
+- `file_sep`: Separator between keywords in each file, such as `\n` for one keyword per line. This value cannot be empty. The Dashboard displays line feeds, carriage returns, and tabs as `\n`, `\r`, and `\t`. Enter `\\n` when the separator must be the literal characters `\n`.
+- `replace_to`: Replacement character used when `pending` is `false`. Artalk publishes the comment and replaces matched keywords with this character, for example `fxxk` or `xxxx`.
 
-## Using Captcha
+Do not use `*` for `replace_to`. Asterisks conflict with Markdown bold syntax.
 
-You can enable Artalk's captcha feature, supporting image and slider captchas, [refer here](./captcha.md).
+## Using CAPTCHA
+
+Artalk also includes built-in image CAPTCHA and third-party CAPTCHA providers. Read [CAPTCHA](./captcha.md).

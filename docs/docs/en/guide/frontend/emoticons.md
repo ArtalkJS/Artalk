@@ -1,8 +1,8 @@
 # Emoticons
 
-You can modify this configuration in the settings interface of the [Dashboard](./sidebar.md#设置), or through [configuration files](../backend/config.md#界面配置-frontend) and [environment variables](../env.md#界面配置).
+You can change the emoticons configuration in the `Settings` page of the [Dashboard](./sidebar.md#settings), in the [configuration file](../backend/config.md#frontend-configuration-frontend), or through [environment variables](../env.md#client-configuration).
 
-In the configuration file, you can fill in the URL of the emoticon list under `frontend.emoticons`:
+In the configuration file, set `frontend.emoticons` to the URL of an emoticons list:
 
 ```yaml
 frontend:
@@ -11,15 +11,15 @@ frontend:
 
 ## Emoticon Presets
 
-The Artalk community offers many emoticon presets. You can choose a few favorite sets and easily add them to your comment system with simple configurations. Visit the repository: [@ArtalkJS/Emoticons](https://github.com/ArtalkJS/Emoticons).
+The Artalk community maintains a collection of emoticon presets. Visit [@ArtalkJS/Emoticons](https://github.com/ArtalkJS/Emoticons) to browse and add presets to your comment system.
 
 ## Supported Formats
 
 ### OwO Format
 
-[OwO](https://github.com/DIYgod/OwO) is an open-source JS plugin developed by [@DIYgod](https://github.com/DIYgod) that allows quick insertion of emoticons into the input box.
+[OwO](https://github.com/DIYgod/OwO) is an open-source JavaScript plugin by [@DIYgod](https://github.com/DIYgod) that inserts emoticons into input boxes.
 
-Artalk's emoticon feature draws inspiration from its excellent design and natively supports and is compatible with OwO format emoticon data files, as shown below:
+Artalk supports OwO format emoticon data files natively:
 
 ```yaml
 frontend:
@@ -27,11 +27,11 @@ frontend:
   # Directly use OwO format emoticons ↑↑
 ```
 
-The community also has many OwO format emoticon resources that can be used directly, for example: [@2X-ercha/Twikoo-Magic](https://github.com/2X-ercha/Twikoo-Magic).
+You can also use community OwO emoticon repositories, for example [@2X-ercha/Twikoo-Magic](https://github.com/2X-ercha/Twikoo-Magic).
 
 ### Artalk Emoticon List File Standard Format
 
-In addition to supporting the OwO format, Artalk also natively supports a standard format for emoticon list files:
+Artalk also supports its own standard format for emoticon list files:
 
 ```js
 [
@@ -58,9 +58,9 @@ In addition to supporting the OwO format, Artalk also natively supports a standa
 ]
 ```
 
-## Front-end Configuration
+## Client Configuration
 
-To configure emoticon lists on the front end, for example:
+You can configure the emoticons list in the Artalk client:
 
 ```js
 Artalk.init({
@@ -72,13 +72,13 @@ Artalk.init({
 
 ::: tip
 
-Configuration file and dashboard emoticon settings have a higher priority than front-end configuration.
+Emoticons configuration in the configuration file and the Dashboard overrides the client configuration.
 
 :::
 
 ## Disabling Emoticons
 
-You can disable the emoticon feature by setting `emoticons` to `false`:
+Set `emoticons` to `false` to disable emoticons:
 
 ```js
 Artalk.init({
@@ -90,7 +90,7 @@ Artalk.init({
 
 ### Dynamic Loading
 
-Set the `emoticons` attribute to the URL of the emoticon data file. When the emoticon list is opened, Artalk will dynamically import it.
+Set `emoticons` to the URL of an emoticon data file. Artalk loads the file when a user opens the emoticon picker.
 
 ```js
 Artalk.init({
@@ -98,11 +98,11 @@ Artalk.init({
 })
 ```
 
-Remote emoticon files support both Artalk and OwO formats, and support nested and mixed loading.
+Remote emoticon files support both Artalk and OwO formats. They also support nested and mixed loading.
 
 ### Static Loading
 
-Compared to dynamic importing, you can statically save the emoticon list object in the JS code of the page to avoid dynamic loading:
+To avoid dynamic loading, define the emoticon list object directly in your page JavaScript:
 
 ```js
 Artalk.init({
@@ -133,7 +133,7 @@ Artalk.init({
 
 ### Mixed Loading
 
-Artalk supports a mix of **dynamic** and **static** loading, for example:
+Artalk supports mixing dynamic and static emoticon lists in one array:
 
 ```js
 Artalk.init({
@@ -156,7 +156,7 @@ Artalk.init({
 
 ### Nested Import
 
-Artalk supports **nested import** of other emoticon resources within remote emoticon resources, for example:
+A remote emoticon file can reference other remote emoticon files:
 
 ```js
 Artalk.init({
@@ -176,5 +176,3 @@ Data in `emoticons.json`:
   }
 ]
 ```
-
-This allows you to efficiently manage and load multiple emoticon sets with minimal configuration.

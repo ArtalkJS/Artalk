@@ -1,12 +1,12 @@
-# Voting Feature
+# Voting
 
-Artalk supports voting on comments and pages, allowing users to click the "Up" or "Down" buttons to cast their votes. The comment list can be sorted based on the number of votes, which helps users better assess the quality of the comments.
+Artalk supports voting on comments and pages. Users can click the Up or Down button to vote. You can also sort the comment list by vote count so readers can find helpful comments faster.
 
 ## Comment Voting
 
-The comment voting feature is enabled by default, allowing users to vote on comments.
+Comment voting is enabled by default.
 
-You can find the "UI Settings" in the Dashboard to modify the "Vote Button" option to enable or disable comment voting.
+To enable or disable comment voting, open `Settings` in the Dashboard, go to `UI Settings`, and change `Vote Button`.
 
 Environment variable for the vote button:
 
@@ -23,7 +23,7 @@ frontend:
 
 ### Down Button
 
-By default, Artalk does not display the Down button. You can find the "UI Settings" in the Dashboard to modify the "Vote Down Button" option to enable it.
+By default, Artalk hides the Down button. To show it, open `Settings` in the Dashboard, go to `UI Settings`, and enable `Vote Down Button`.
 
 Environment variable for the Down button:
 
@@ -40,7 +40,7 @@ frontend:
 
 ## Page Voting
 
-Artalk supports voting on pages. To enable page voting, you need to add elements in the page to display the voting buttons, which Artalk will automatically initialize on load:
+Artalk also supports voting on pages. Add these elements to your page, and Artalk initializes the voting buttons on load:
 
 ```html
 <div>
@@ -51,13 +51,13 @@ Artalk supports voting on pages. To enable page voting, you need to add elements
 
 ### Voted Status Styling
 
-When users click the page voting button, the element will be given an `active` class to indicate that the user has voted. For example:
+When a user clicks a page voting button, Artalk adds the `active` class to the element:
 
 ```html
 <span class="artalk-page-vote-up active"></span>
 ```
 
-You can customize the voted button style using CSS:
+Style the voted state with CSS:
 
 ```css
 .artalk-page-vote-up.active {
@@ -65,7 +65,7 @@ You can customize the voted button style using CSS:
 }
 ```
 
-The default added class name is `active`, but it can be changed using `pageVote.activeClass` in the client configuration:
+To change the default `active` class name, set `pageVote.activeClass` in the Artalk client configuration:
 
 ```js
 Artalk.init({
@@ -77,9 +77,9 @@ Artalk.init({
 
 ### Custom Element Selectors
 
-By default, Artalk searches for `.artalk-page-vote-up` and `.artalk-page-vote-down` as the voting button elements.
+By default, Artalk looks for `.artalk-page-vote-up` and `.artalk-page-vote-down` as the voting buttons.
 
-You can customize the voting button selectors by modifying the `pageVote.upBtnEl` and `pageVote.downBtnEl` configuration in the client:
+Set `pageVote.upBtnEl` and `pageVote.downBtnEl` in the Artalk client configuration to use custom selectors:
 
 ```js
 Artalk.init({
@@ -92,9 +92,9 @@ Artalk.init({
 
 ### Further Customizing Page Voting Buttons
 
-If the voting buttons do not contain any child elements, Artalk will output the text "Up (n)" into the element.
+If a voting button has no child elements, Artalk writes `Up (n)` into the element.
 
-If you want to output the vote count into a separate element, you can add a tag inside the button, for example:
+To render the vote count inside a separate element, add a child tag inside the button:
 
 ```html
 <div class="artalk-page-vote">
@@ -107,11 +107,11 @@ If you want to output the vote count into a separate element, you can add a tag 
 </div>
 ```
 
-To further customize, you can replace the text with icons or add other styles.
+You can also replace the text with icons or add custom styles.
 
-The default selectors for vote counts are `.artalk-page-vote-up-count` and `.artalk-page-vote-down-count`.
+The default vote count selectors are `.artalk-page-vote-up-count` and `.artalk-page-vote-down-count`.
 
-You can modify `pageVote.upCountEl` and `pageVote.downCountEl` to customize the vote count output elements:
+Set `pageVote.upCountEl` and `pageVote.downCountEl` to customize those selectors:
 
 ```js
 Artalk.init({

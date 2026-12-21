@@ -18,7 +18,7 @@ func NewUpgradeCommand() *cobra.Command {
 		Use:     "upgrade",
 		Aliases: []string{"update"},
 		Short:   "Upgrade to the latest version",
-		Long:    "Upgrade Artalk to the latest version, \n update source is GitHub Releases, \n update need to restart Artalk to take effect.",
+		Long:    "Upgrade Artalk to the latest version from GitHub Releases.\nRestart Artalk after upgrading for the new version to take effect.",
 		Args:    cobra.NoArgs,
 		Run: func(cmd *cobra.Command, args []string) {
 			log.Info(i18n.T("Checking for updates") + "...")

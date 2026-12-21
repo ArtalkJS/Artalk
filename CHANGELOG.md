@@ -1,4 +1,87 @@
 
+## [v2.11.0](https://github.com/ArtalkJS/Artalk/compare/v2.10.1...v2.11.0) (2026-12-21)
+
+### Features
+
+* add oauth support for self-hosted Gitea ([#1101](https://github.com/ArtalkJS/Artalk/issues/1101))
+* support wildcard subdomain matching in trusted_domains ([#1121](https://github.com/ArtalkJS/Artalk/issues/1121))
+* **auth:** support Okta login ([#1082](https://github.com/ArtalkJS/Artalk/issues/1082))
+* **build:** trigger COPR RPM builds on release ([#991](https://github.com/ArtalkJS/Artalk/issues/991))
+* **captcha:** support Cap captcha ([#1093](https://github.com/ArtalkJS/Artalk/issues/1093))
+* **deps:** upgrade Go toolchain to 1.26.12 and update dependencies ([#1230](https://github.com/ArtalkJS/Artalk/issues/1230))
+* **i18n:** add Arabic (ar) translation ([#1229](https://github.com/ArtalkJS/Artalk/issues/1229))
+* **i18n:** add Portuguese (pt-PT) translation ([#1146](https://github.com/ArtalkJS/Artalk/issues/1146))
+* **ip-region:** support standard IPDB databases
+* **server:** support listen ipv6 ([#1094](https://github.com/ArtalkJS/Artalk/issues/1094)) ([#1095](https://github.com/ArtalkJS/Artalk/issues/1095))
+* **ui/lite:** make ArtalkLite zero-dependency plain-text build
+
+### Bug Fixes
+
+* **api:** return HTTP 400 for malformed request parameters
+* **auth:** report failures when persisting OAuth sessions
+* **auth:** move account data in one transaction
+* **cache:** keep persisted data visible when an update fails
+* **cache:** report invalid configuration without exiting the process
+* **cli:** handle missing releases during forced upgrades
+* **comments:** reject replies across sites
+* **comments:** preserve authors and handle failed edits
+* **config:** validate settings before replacing the config file
+* **db:** keep page IDs and votes when merging duplicate pages
+* **db:** restore missing SQLite page primary keys before merging ([#984](https://github.com/ArtalkJS/Artalk/issues/984))
+* **db:** keep root comments consistent in legacy migrations
+* **editor:** prevent submission while images are uploading ([#990](https://github.com/ArtalkJS/Artalk/issues/990))
+* **email:** reject unsuccessful Aliyun delivery responses
+* **email:** close the queue without blocking senders
+* **email:** clean up sendmail processes after delivery failures
+* **i18n:** use English for missing custom locale entries ([#775](https://github.com/ArtalkJS/Artalk/issues/775))
+* **import:** keep reply links and dates when skipping comments
+* **ip-region:** preserve precision with current ip2region databases
+* **moderation:** save comment approvals and notifications together
+* **notify:** handle root comments without a parent
+* **notify:** handle single-line Lark cards without panicking
+* **notify:** report failures when marking notifications read
+* **page:** scope comment moves to the renamed page site
+* **profile:** preserve HTTPS when normalizing personal links
+* **security:** always generate server-side OAuth state nonce ([#1225](https://github.com/ArtalkJS/Artalk/issues/1225))
+* **security:** verify account ownership before merging guest data (CVE-2026-142327)
+* **security:** prevent guest comments from using administrator profiles (CVE-2026-142314)
+* **security:** bind stored login credentials to their server
+* **site:** invalidate old page cache keys on rename
+* **stats:** rank pages by comments from the same site
+* **transfer:** preserve per-site page metadata in exports
+* **ui:** escape HTML with regex in htmlEncode
+* **ui:** clean up widget resources and stale sidebar checks
+* **ui/a11y:** support keyboard use for comment actions
+* **ui/api:** cancel stale requests and ignore outdated responses
+* **ui/conf:** handle initialization retries and callback updates
+* **ui/editor:** keep drafts and prevent duplicate submissions
+* **ui/emoticons:** deduplicate merged groups
+* **ui/error:** simplify loading failure presentation
+* **ui/error:** show readable network failure messages
+* **ui/pagination:** validate page numbers and cancel stale input
+* **ui/pagination:** preserve comments after load-more failures
+* **ui/plugins:** share pending script loads across widgets
+* **ui/sidebar:** discard stale management list responses
+* **ui/sidebar:** clean up polling and comment route callbacks
+* **ui/version:** show update notices only to administrators
+* **ui/vote:** prevent repeated votes while a request is pending
+
+### Code Refactoring
+
+* **backend:** standardize DTO naming ([#1216](https://github.com/ArtalkJS/Artalk/issues/1216))
+* **dao:** separate cached lookups from identity checks
+* **ui/marked:** isolate parsers and preserve plugin extensions
+
+### Testing
+
+* **backend:** expand regression coverage
+* **ui:** test the built frontend in Chromium and WebKit
+
+### Documentation
+
+* **i18n:** polish English copy and standardize terminology ([#1235](https://github.com/ArtalkJS/Artalk/issues/1235))
+
+
 ## [v2.10.1](https://github.com/ArtalkJS/Artalk/compare/v2.10.0...v2.10.1) (2026-10-25)
 
 ### Bug Fixes

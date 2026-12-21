@@ -3,10 +3,9 @@ import { Router } from 'vue-router'
 import { restoreGuestCredential } from './lib/guest-handoff'
 import { bootParams } from './global'
 import { useUserStore } from './stores/user'
-import { getClientLocaleURLs } from './lib/forced-locale'
 
 /**
- * @param locale - The locale forced by the parent page, its client locale set is loaded with the plugins
+ * @param locale - Optional locale forced by the parent page
  */
 export function setupArtalk(locale?: string) {
   // Create virtual element for Artalk
@@ -21,7 +20,7 @@ export function setupArtalk(locale?: string) {
     pageKey: bootParams.pageKey,
     site: bootParams.site,
     darkMode: bootParams.darkMode,
-    pluginURLs: getClientLocaleURLs(locale || ''),
+    ...(locale ? { locale } : {}),
     pvAdd: false,
     noComment: `<div class="atk-sidebar-no-content"></div>`,
     flatMode: true,

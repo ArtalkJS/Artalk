@@ -34,6 +34,7 @@ beforeEach(() => {
 afterEach(() => {
   instances.splice(0).forEach((instance) => instance.destroy())
   document.body.replaceChildren()
+  document.head.replaceChildren()
   if (innerText) Object.defineProperty(HTMLElement.prototype, 'innerText', innerText)
   else delete (HTMLElement.prototype as any).innerText
   vi.unstubAllGlobals()
@@ -887,4 +888,173 @@ describe('existing API and plugin compatibility', () => {
       expect(notifySpy).not.toHaveBeenCalled()
     },
   )
+
+  it.each([
+    { name: 'explicit local locale', localLocale: 'tr', remoteLocale: 'en', remotePlugins: [] },
+    {
+      name: 'regional BCP 47 tag',
+      localLocale: 'tr-TR',
+      remoteLocale: 'en',
+      remotePlugins: [],
+    },
+    {
+      name: 'backend-provided pluginURLs',
+      localLocale: 'tr',
+      remoteLocale: 'tr',
+      remotePlugins: ['dist/i18n/tr.js'],
+    },
+  ])(
+    'loads external locale bundle once during mount and applies translations ($name)',
+    async ({ localLocale, remoteLocale, remotePlugins }) => {
+      const win: Window & { ArtalkI18n?: Record<string, Record<string, string>> } = window
+      const previousLocales = win.ArtalkI18n
+      delete win.ArtalkI18n
+
+      const api = mockApi()
+      vi.mocked(api.conf.conf).mockResolvedValueOnce(
+        response({
+          frontend_conf: {
+            locale: remoteLocale,
+            pluginURLs: remotePlugins,
+          },
+          version,
+        }),
+      )
+
+      try {
+        const mounting = initialize(api, { locale: localLocale })
+        const selector = 'script[src="https://example.com/dist/i18n/tr.js"]'
+        await vi.waitFor(() => expect(document.querySelectorAll(selector)).toHaveLength(1))
+
+        win.ArtalkI18n = { tr: { send: 'Gönder' } }
+        document.querySelector(selector)!.dispatchEvent(new Event('load'))
+
+        const artalk = await mounting
+        expect(document.querySelectorAll(selector)).toHaveLength(1)
+        expect(artalk.getEl().querySelector('.atk-send-btn')?.textContent).toBe('Gönder')
+        expect(artalk.ctx.$t('send')).toBe('Gönder')
+      } finally {
+        win.ArtalkI18n = previousLocales
+      }
+    },
+  )
+
+  it('does not fetch default external locale when pluginURLs already registers it', async () => {
+    const win: Window & { ArtalkI18n?: Record<string, Record<string, string>> } = window
+    const previousLocales = win.ArtalkI18n
+    delete win.ArtalkI18n
+
+    const api = mockApi()
+    vi.mocked(api.conf.conf).mockResolvedValueOnce(
+      response({
+        frontend_conf: {
+          locale: 'en',
+          pluginURLs: ['https://cdn.example/custom-tr.js'],
+        },
+        version,
+      }),
+    )
+
+    try {
+      const mounting = initialize(api, { locale: 'tr' })
+      const customSelector = 'script[src="https://cdn.example/custom-tr.js"]'
+      await vi.waitFor(() => expect(document.querySelector(customSelector)).not.toBeNull())
+
+      win.ArtalkI18n = { tr: { send: 'Özel Gönder' } }
+      document.querySelector(customSelector)!.dispatchEvent(new Event('load'))
+
+      const artalk = await mounting
+      expect(document.querySelector('script[src="https://example.com/dist/i18n/tr.js"]')).toBeNull()
+      expect(artalk.getEl().querySelector('.atk-send-btn')?.textContent).toBe('Özel Gönder')
+    } finally {
+      win.ArtalkI18n = previousLocales
+    }
+  })
+
+  it('mounts cleanly with English fallback when an external locale script fails to load', async () => {
+    const win: Window & { ArtalkI18n?: Record<string, Record<string, string>> } = window
+    const previousLocales = win.ArtalkI18n
+    delete win.ArtalkI18n
+
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const api = mockApi()
+
+    try {
+      const mounting = initialize(api, { locale: 'tr' })
+      const selector = 'script[src="https://example.com/dist/i18n/tr.js"]'
+      await vi.waitFor(() => expect(document.querySelector(selector)).not.toBeNull())
+
+      document.querySelector(selector)!.dispatchEvent(new Event('error'))
+
+      const artalk = await mounting
+      // Failed script is removed and not retried immediately on mount.
+      expect(document.querySelector(selector)).toBeNull()
+      expect(artalk.getEl().querySelector('.atk-send-btn')?.textContent).toBe('Send')
+    } finally {
+      errorSpy.mockRestore()
+      win.ArtalkI18n = previousLocales
+    }
+  })
+
+  it('loads missing external locales on runtime update and ignores stale responses', async () => {
+    const win: Window & { ArtalkI18n?: Record<string, Record<string, string>> } = window
+    const previousLocales = win.ArtalkI18n
+    delete win.ArtalkI18n
+
+    try {
+      const artalk = await initialize(mockApi(), { locale: 'en' })
+      expect(artalk.getEl().querySelector('.atk-send-btn')?.textContent).toBe('Send')
+
+      artalk.update({ locale: 'ja-JP' })
+      const jaSelector = 'script[src="https://example.com/dist/i18n/ja.js"]'
+      await vi.waitFor(() => expect(document.querySelector(jaSelector)).not.toBeNull())
+
+      win.ArtalkI18n = { ja: { send: '送信' } }
+      document.querySelector(jaSelector)!.dispatchEvent(new Event('load'))
+
+      await vi.waitFor(() =>
+        expect(artalk.getEl().querySelector('.atk-send-btn')?.textContent).toBe('送信'),
+      )
+
+      // Start loading French, then immediately switch to zh-CN before French finishes.
+      artalk.update({ locale: 'fr' })
+      const frSelector = 'script[src="https://example.com/dist/i18n/fr.js"]'
+      await vi.waitFor(() => expect(document.querySelector(frSelector)).not.toBeNull())
+
+      artalk.update({ locale: 'zh-CN' })
+      expect(artalk.getEl().querySelector('.atk-send-btn')?.textContent).toBe('发送')
+
+      win.ArtalkI18n.fr = { send: 'Envoyer' }
+      document.querySelector(frSelector)!.dispatchEvent(new Event('load'))
+      await Promise.resolve()
+      await Promise.resolve()
+
+      expect(artalk.getEl().querySelector('.atk-send-btn')?.textContent).toBe('发送')
+    } finally {
+      win.ArtalkI18n = previousLocales
+    }
+  })
+
+  it('reloads the sidebar iframe when the host locale changes at runtime', async () => {
+    const win: Window & { ArtalkI18n?: Record<string, Record<string, string>> } = window
+    const previousLocales = win.ArtalkI18n
+    win.ArtalkI18n = { tr: { send: 'Gönder' } }
+
+    try {
+      const artalk = await initialize(mockApi(), { locale: 'en' })
+      const sidebar = artalk.ctx.inject('sidebar')
+
+      const layersEl = artalk.ctx.inject('layers').getEl()
+
+      await sidebar.show()
+      expect(layersEl.querySelector('iframe')?.src).toContain('locale=en')
+      sidebar.hide()
+
+      artalk.update({ locale: 'tr' })
+      await sidebar.show()
+      expect(layersEl.querySelector('iframe')?.src).toContain('locale=tr')
+    } finally {
+      win.ArtalkI18n = previousLocales
+    }
+  })
 })

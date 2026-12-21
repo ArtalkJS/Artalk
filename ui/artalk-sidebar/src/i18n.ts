@@ -1,5 +1,6 @@
 import { createI18n, type I18n, type Locale } from 'vue-i18n'
 import { en } from './i18n-en'
+import { matchLocale } from './lib/forced-locale'
 
 export type MessageSchema = typeof en
 
@@ -20,10 +21,11 @@ export function setupI18n() {
   })
 
   const setLocale = async (value: string) => {
-    await loadLocaleMessages(i18n, value)
-    i18n.global.locale.value = value
+    const resolved = matchLocale(value, availableLocales) || 'en'
+    await loadLocaleMessages(i18n, resolved)
+    i18n.global.locale.value = resolved
     // Let :lang() selectors (e.g. CJK font fallbacks) and screen readers know the language
-    document.documentElement.lang = value
+    document.documentElement.lang = resolved
   }
 
   return { i18n, setLocale }

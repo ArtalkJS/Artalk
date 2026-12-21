@@ -26,6 +26,7 @@ export interface EventPayloadMap {
   mounted: undefined
   updated: Config
   unmounted: undefined
+  'locale-loaded': string
 
   'list-fetch': Partial<ListFetchParams> // 评论列表请求时
   'list-fetched': ListFetchedArgs // 评论列表请求后

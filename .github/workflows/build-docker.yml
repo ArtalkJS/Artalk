@@ -54,12 +54,12 @@ jobs:
           fi
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@0ebf47130e4866e96fce0953f49152a61190b271 # v6.0.9
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 10.33.2
 
       - name: Setup Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22.x
           cache: pnpm
@@ -71,7 +71,7 @@ jobs:
         run: make build-frontend
 
       - name: Upload UI assets
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: docker-ui-src
           path: |
@@ -117,7 +117,7 @@ jobs:
           fi
 
       - name: Download UI assets
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: docker-ui-src
 
@@ -130,18 +130,18 @@ jobs:
 
       - name: Login to DockerHub
         if: ${{ !inputs.dry_run }}
-        uses: docker/login-action@af1e73f918a031802d376d3c8bbc3fe56130a9b0 # v4.4.0
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Setup Docker Buildx
-        uses: docker/setup-buildx-action@bb05f3f5519dd87d3ba754cc423b652a5edd6d2c # v4.2.0
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Build dry-run image
         if: ${{ inputs.dry_run }}
         id: build_dry_run
-        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: ./Dockerfile
@@ -154,12 +154,12 @@ jobs:
             SKIP_UI_BUILD=true
           outputs: type=docker
           cache-from: type=gha,scope=release-${{ matrix.platform_pair }}
-          cache-to: type=gha,mode=max,scope=release-${{ matrix.platform_pair }}
+          cache-to: ${{ github.event_name != 'pull_request' && format('type=gha,mode=max,scope=release-{0},ignore-error=true', matrix.platform_pair) || '' }}
 
       - name: Build and push image by digest
         if: ${{ !inputs.dry_run }}
         id: build
-        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: ./Dockerfile
@@ -171,7 +171,7 @@ jobs:
             SKIP_UI_BUILD=true
           outputs: type=image,push=true,name=${{ env.DOCKER_IMG }},push-by-digest=true,name-canonical=true
           cache-from: type=gha,scope=release-${{ matrix.platform_pair }}
-          cache-to: type=gha,mode=max,scope=release-${{ matrix.platform_pair }}
+          cache-to: ${{ github.event_name != 'pull_request' && format('type=gha,mode=max,scope=release-{0},ignore-error=true', matrix.platform_pair) || '' }}
           provenance: mode=max
           sbom: true
 
@@ -204,7 +204,7 @@ jobs:
 
       - name: Upload digest
         if: ${{ !inputs.dry_run }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-digest-${{ matrix.platform_pair }}
           path: ${{ env.DIGEST_DIR }}/*
@@ -218,14 +218,14 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Download digests
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: ${{ env.DIGEST_DIR }}
           pattern: release-digest-*
           merge-multiple: true
 
       - name: Setup Docker Buildx
-        uses: docker/setup-buildx-action@bb05f3f5519dd87d3ba754cc423b652a5edd6d2c # v4.2.0
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Prepare release metadata
         env:
@@ -248,7 +248,7 @@ jobs:
             type=raw,value=sha-${{ env.RELEASE_COMMIT_SHORT }}
 
       - name: Login to DockerHub
-        uses: docker/login-action@af1e73f918a031802d376d3c8bbc3fe56130a9b0 # v4.4.0
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}

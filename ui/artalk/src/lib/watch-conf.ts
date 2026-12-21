@@ -30,11 +30,19 @@ export function watchConf<T extends (keyof Config)[]>({
       effect(newVal)
     }
   }
+  const onLocaleLoaded = () => {
+    if (lastVal == null) return
+    lastVal = val()
+    effect(lastVal)
+  }
+  const watchesLocale = keys.includes('locale')
   getEvents().on('mounted', handler)
   getEvents().on('updated', handler)
+  if (watchesLocale) getEvents().on('locale-loaded', onLocaleLoaded)
   getEvents().on('unmounted', () => {
     getEvents().off('mounted', handler)
     getEvents().off('updated', handler)
+    if (watchesLocale) getEvents().off('locale-loaded', onLocaleLoaded)
   })
 }
 

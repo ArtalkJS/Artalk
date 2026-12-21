@@ -3,7 +3,8 @@ import { DefaultPlugins } from './plugins'
 import { mergeDeep } from './lib/merge-deep'
 import { MountError } from './plugins/mount-error'
 import { Services } from './services'
-import { setLocale } from './i18n'
+import { loadExternalLocale, setLocale } from './i18n'
+import { loadScript } from './lib/script'
 import type { ConfigPartial, ArtalkPlugin, Context } from '@/types'
 
 /**
@@ -18,7 +19,6 @@ export const PluginOptions: WeakMap<ArtalkPlugin, any> = new WeakMap()
 
 // Keep registrations across a failed initialization and its retry.
 const instances = new WeakMap<Context, { loaded: Set<ArtalkPlugin>; mounted: boolean }>()
-const scriptLoads = new WeakMap<HTMLScriptElement, Promise<void>>()
 
 /**
  * Load plugins and the remote config, then mount Artalk.
@@ -76,7 +76,6 @@ export async function mount(localConf: ConfigPartial, ctx: Context) {
 
   // Apply local + remote conf
   ctx.updateConf(conf)
-  setLocale(ctx.getConf().locale)
 
   // Download remote plugin scripts before initialization so every plugin sees
   // the same final local + remote config.
@@ -91,6 +90,12 @@ export async function mount(localConf: ConfigPartial, ctx: Context) {
   }
 
   if (ctx.isDestroyed() || instance.mounted) return
+
+  // Load the external locale bundle for the resolved locale when not already provided.
+  await loadExternalLocale(ctx.getConf().locale, ctx.getConf().server)
+  if (ctx.isDestroyed() || instance.mounted) return
+
+  setLocale(ctx.getConf().locale)
 
   // Initialize built-in/local plugins first, followed by network plugins.
   loadPlugins(GlobalPlugins)
@@ -109,36 +114,7 @@ async function loadNetworkPlugins(scripts: string[], apiBase: string): Promise<S
   const networkPlugins = new Set<ArtalkPlugin>()
   if (!scripts || !Array.isArray(scripts)) return networkPlugins
 
-  const tasks = scripts.map((url) => {
-    // check url valid
-    if (!/^(http|https):\/\//.test(url))
-      url = `${apiBase.replace(/\/$/, '')}/${url.replace(/^\//, '')}`
-
-    const src = new URL(url, document.baseURI).href
-    const existing = Array.from(document.scripts).find((script) => script.src === src)
-    // Share in-flight loads; externally supplied scripts keep their legacy behavior.
-    if (existing) return scriptLoads.get(existing)
-
-    const script = document.createElement('script')
-    script.src = src
-    const task = new Promise<void>((resolve) => {
-      const done = () => {
-        script.onload = script.onerror = null
-        resolve()
-      }
-      script.onload = done
-      script.onerror = (err) => {
-        console.error('[artalk] Failed to load plugin', err)
-        script.remove() // Allow a later initialization to retry a failed download.
-        done()
-      }
-    })
-    scriptLoads.set(script, task)
-    document.head.appendChild(script)
-    return task
-  })
-
-  await Promise.all(tasks)
+  await Promise.all(scripts.map((url) => loadScript(url, apiBase)))
 
   // Read ArtalkPlugins object from window
   Object.values(window.ArtalkPlugins || {}).forEach((plugin) => {

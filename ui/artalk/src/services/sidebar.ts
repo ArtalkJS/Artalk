@@ -27,7 +27,7 @@ export const SidebarService: ArtalkPlugin = (ctx) => {
       })
 
       ctx.on('unmounted', () => sidebarLayer.dispose())
-      ctx.watchConf(['server', 'site', 'pageKey'], () => {
+      ctx.watchConf(['server', 'site', 'pageKey', 'locale'], () => {
         sidebarLayer.hide()
         sidebarLayer.onUserChanged()
       })

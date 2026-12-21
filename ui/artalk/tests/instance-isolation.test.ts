@@ -125,6 +125,8 @@ describe('widget initialization and editor', () => {
     expect(editor.getContentRaw()).toBe('First draft')
     const reloaded = await initialize()
     expect(reloaded.ctx.inject('editor').getContentRaw()).toBe('First draft')
+    reloaded.ctx.inject('editor').setContent('')
+    expect(localStorage.getItem('ArtalkContent:https://example.com:["Test site","/"]')).toBeNull()
     expect((await initialize({ site: 'Another' })).ctx.inject('editor').getContentRaw()).toBe('')
     expect(
       (await initialize({ server: 'https://other.example' })).ctx.inject('editor').getContentRaw(),
@@ -308,6 +310,30 @@ it.each(['link', 'token'] as const)(
     await vi.waitFor(() =>
       expect(editor.getContentRaw()).toContain('![](https://example.com/image.png)'),
     )
+  },
+)
+
+it.each(['name', 'email'] as const)(
+  'ignores an in-flight upload after the viewer’s %s changes',
+  async (field) => {
+    const pending = deferred<string>()
+    const upload = vi.fn(() => pending.promise)
+    const artalk = await initialize({ imgUpload: true, imgUploader: upload })
+    const editor = artalk.ctx.inject('editor')
+    const drop = new Event('drop', { bubbles: true, cancelable: true })
+    Object.defineProperty(drop, 'dataTransfer', {
+      value: { files: [new File(['image'], 'image.png')] },
+    })
+    editor.getUI().$textarea.dispatchEvent(drop)
+    await vi.waitFor(() => expect(upload).toHaveBeenCalledTimes(1))
+    artalk.ctx.getUser().update({
+      [field]: field === 'email' ? 'other@example.com' : 'Other Viewer',
+    })
+    editor.setContent('Other viewer draft')
+    pending.resolve('https://example.com/image.png')
+    await pending.promise
+    await Promise.resolve()
+    expect(editor.getContentRaw()).toBe('Other viewer draft')
   },
 )
 

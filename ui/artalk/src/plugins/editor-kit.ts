@@ -1,6 +1,7 @@
 import { getEnabledPlugs } from './editor'
 import EditorPlugin from './editor/_plug'
 import PlugKit from './editor/_kit'
+import { pageScope } from '@/lib/scope'
 import { EventManager } from '@/lib/event-manager'
 import type {
   Editor,
@@ -96,7 +97,7 @@ export class PluginManager implements IEditorPluginManager {
           'pageKey',
         ],
         (conf) => {
-          const current = JSON.stringify([conf.server, conf.site, conf.pageKey])
+          const current = pageScope(conf)
           const samePage = destination === current
           destination = current
           const editor = this.getEditor()

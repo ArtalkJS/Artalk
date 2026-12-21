@@ -1,7 +1,7 @@
 import * as Utils from '../lib/utils'
 import $t from '@/i18n'
 
-interface ActionBtnOptions {
+export interface ActionBtnOptions {
   /** 按钮文字 (动态/静态) */
   text: (() => string) | string
 
@@ -50,6 +50,7 @@ export default class ActionBtn {
   public dispose() {
     this.clearMsgRecTimer()
     window.clearTimeout(this.confirmRecTimer)
+    this.confirmRecTimer = undefined
     this.$el.onclick = null
     this.$el.remove()
   }

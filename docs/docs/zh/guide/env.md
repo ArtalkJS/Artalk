@@ -239,7 +239,7 @@ ATK_TRUSTED_DOMAINS_0="https://a.com"
 | **ATK_DB_PREPARE_STMT** | `true` | 预编译语句 | db.prepare_stmt (数据库 > 预编译语句) |
 | **ATK_DB_SSL** | `false` | 启用 SSL | db.ssl (数据库 > 启用 SSL) |
 | **ATK_DB_TABLE_PREFIX** | `""` | 表前缀 (例如："atk_") | db.table_prefix (数据库 > 表前缀) |
-| **ATK_DB_TYPE** | `"sqlite"` | 数据库类型 (可选：`["sqlite", "mysql", "pgsql", "mssql"]`) | db.type (数据库 > 数据库类型) |
+| **ATK_DB_TYPE** | `"sqlite"` | 数据库类型 (可选：`["sqlite", "mysql", "pgsql"]`) | db.type (数据库 > 数据库类型) |
 | **ATK_DB_USER** | `"root"` | 数据库账户 | db.user (数据库 > 数据库账户) |
 
 

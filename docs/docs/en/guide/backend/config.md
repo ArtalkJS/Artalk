@@ -54,7 +54,7 @@ For details, refer to: [Multilingual](../frontend/i18n.md)
 
 ## Database `db`
 
-Artalk supports connecting to various databases, including SQLite, MySQL, PostgreSQL, and SQL Server. The configurations are as follows:
+Artalk supports connecting to various databases, including SQLite, MySQL, and PostgreSQL. The configurations are as follows:
 
 #### SQLite
 
@@ -66,13 +66,13 @@ db:
   file: ./data/artalk.db
 ```
 
-#### MySQL / PostgreSQL / SQL Server
+#### MySQL / PostgreSQL
 
 Modify `type` to your database type:
 
 ```yaml
 db:
-  type: mysql # sqlite, mysql, pgsql, mssql
+  type: mysql # sqlite, mysql, pgsql
   name: artalk # Database name
   host: localhost # Address
   port: 3306 # Port

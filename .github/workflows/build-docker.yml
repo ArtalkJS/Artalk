@@ -154,7 +154,7 @@ jobs:
             SKIP_UI_BUILD=true
           outputs: type=docker
           cache-from: type=gha,scope=release-${{ matrix.platform_pair }}
-          cache-to: type=gha,mode=max,scope=release-${{ matrix.platform_pair }}
+          cache-to: ${{ github.event_name != 'pull_request' && format('type=gha,mode=max,scope=release-{0},ignore-error=true', matrix.platform_pair) || '' }}
 
       - name: Build and push image by digest
         if: ${{ !inputs.dry_run }}
@@ -171,7 +171,7 @@ jobs:
             SKIP_UI_BUILD=true
           outputs: type=image,push=true,name=${{ env.DOCKER_IMG }},push-by-digest=true,name-canonical=true
           cache-from: type=gha,scope=release-${{ matrix.platform_pair }}
-          cache-to: type=gha,mode=max,scope=release-${{ matrix.platform_pair }}
+          cache-to: ${{ github.event_name != 'pull_request' && format('type=gha,mode=max,scope=release-{0},ignore-error=true', matrix.platform_pair) || '' }}
           provenance: mode=max
           sbom: true
 

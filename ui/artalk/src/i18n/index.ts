@@ -30,7 +30,11 @@ export function findLocaleSet(lang: string): I18n {
   }
 
   // external finding
-  if (window[GLOBAL_LOCALES_KEY] && window[GLOBAL_LOCALES_KEY][lang]) {
+  if (
+    typeof window !== 'undefined' &&
+    window[GLOBAL_LOCALES_KEY] &&
+    window[GLOBAL_LOCALES_KEY][lang]
+  ) {
     return window[GLOBAL_LOCALES_KEY][lang]
   }
 

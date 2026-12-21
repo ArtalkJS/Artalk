@@ -6,8 +6,8 @@
     <template #aside-outline-after>
       <div
         v-if="desktopAside && isArticle"
-        :key="page.relativePath"
-        v-display-ad
+        :key="`${page.relativePath}:${lang}`"
+        v-promo-ad="'docs-aside'"
         class="site-ad aside-ad"
         :data-label="adLabel"
       />
@@ -15,8 +15,8 @@
     <template #doc-footer-before>
       <div
         v-if="isArticle"
-        :key="page.relativePath"
-        v-display-ad
+        :key="`${page.relativePath}:${lang}`"
+        v-promo-ad="'docs-footer'"
         class="site-ad"
         :data-label="adLabel"
       />
@@ -29,8 +29,8 @@ import DefaultTheme from 'vitepress/theme'
 import { inBrowser, useData } from 'vitepress'
 import { computed, onMounted, ref, watchEffect, watchPostEffect } from 'vue'
 import './style.scss'
-import { loadAdSense, showDisplayAd } from '../../../shared/adsense'
 import { loadClarity } from '../../../shared/clarity'
+import { showPromoOrAd } from '../../../shared/promo'
 
 const { Layout } = DefaultTheme
 const { lang, page, frontmatter } = useData()
@@ -43,7 +43,7 @@ watchEffect(() => {
 const isArticle = computed(() => /^(en|zh)\/(guide|develop)\//.test(page.value.relativePath))
 const adLabel = computed(() => (lang.value.startsWith('zh') ? '广告' : 'Advertisements'))
 const desktopAside = ref(false)
-const vDisplayAd = { mounted: showDisplayAd }
+const vPromoAd = { mounted: (el, { value }) => showPromoOrAd(el, value, lang.value) }
 
 watchPostEffect((onCleanup) => {
   const query = window.matchMedia('(min-width: 1280px) and (hover: hover) and (pointer: fine)')
@@ -55,7 +55,6 @@ watchPostEffect((onCleanup) => {
   onCleanup(() => query.removeEventListener('change', update))
 })
 
-onMounted(loadAdSense)
 onMounted(loadClarity)
 </script>
 

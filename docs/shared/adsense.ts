@@ -24,16 +24,47 @@ export function loadAdSense() {
   return ready
 }
 
-export function showDisplayAd(container: HTMLElement | null) {
+const ADSENSE_FALLBACK_TIMEOUT = 4000
+
+export function showDisplayAd(container: HTMLElement | null, onFallback?: () => void) {
   if (!container) return
-  loadAdSense()?.then((client) => {
-    if (!client || !container.isConnected || container.firstChild) return
+  const task = loadAdSense()
+  if (!task) {
+    onFallback?.()
+    return
+  }
+
+  task.then((client) => {
+    if (!container.isConnected || container.firstChild) return
+    if (!client) {
+      onFallback?.()
+      return
+    }
 
     const ad = document.createElement('ins')
     ad.className = 'adsbygoogle'
     ad.dataset.adClient = client
     ad.dataset.adSlot = '7948324420'
     container.append(ad)
+
+    if (onFallback) {
+      const cleanup = () => {
+        observer.disconnect()
+        window.clearTimeout(timer)
+      }
+      const fallback = () => {
+        cleanup()
+        if (!container.isConnected || ad.dataset.adStatus === 'filled') return
+        ad.remove()
+        onFallback()
+      }
+      const observer = new MutationObserver(() => {
+        if (ad.dataset.adStatus === 'filled') cleanup()
+        else if (ad.dataset.adStatus === 'unfilled') fallback()
+      })
+      observer.observe(ad, { attributes: true, attributeFilter: ['data-ad-status'] })
+      const timer = window.setTimeout(fallback, ADSENSE_FALLBACK_TIMEOUT)
+    }
 
     const host = window as Window & { adsbygoogle?: object[] }
     host.adsbygoogle ??= []

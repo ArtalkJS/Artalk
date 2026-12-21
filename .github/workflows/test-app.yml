@@ -148,12 +148,12 @@ jobs:
           name: Go-Test-Results-${{ matrix.runner }}
           path: ${{ env.REPORT_DIR }}
 
-      - if: ${{ matrix.runner == 'ubuntu-24.04' && !cancelled() }}
+      - if: ${{ matrix.runner == 'ubuntu-24.04' && !cancelled() && github.actor != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot[bot]' }}
         name: Upload coverage to Codecov
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           flags: go
           files: ${{ env.REPORT_DIR }}/coverage.out
           disable_search: true
-          fail_ci_if_error: true
+          fail_ci_if_error: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository }}
           token: ${{ secrets.CODECOV_TOKEN }}

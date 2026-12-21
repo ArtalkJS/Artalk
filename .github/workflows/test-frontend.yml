@@ -79,16 +79,6 @@ jobs:
       - name: Unit Test
         run: pnpm test --run --coverage.enabled=${{ matrix.quality }}
 
-      - name: Upload coverage to Codecov
-        if: ${{ matrix.quality }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
-        with:
-          flags: artalk
-          files: coverage/artalk/lcov.info
-          disable_search: true
-          fail_ci_if_error: true
-          token: ${{ secrets.CODECOV_TOKEN }}
-
       - name: Plugins Build Test
         if: ${{ matrix.quality }}
         run: pnpm build:plugins
@@ -109,3 +99,13 @@ jobs:
       - name: "arethetypeswrong test"
         if: ${{ matrix.quality }}
         run: pnpm -F artalk test:attw
+
+      - name: Upload coverage to Codecov
+        if: ${{ matrix.quality && github.actor != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot[bot]' }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          flags: artalk
+          files: coverage/artalk/lcov.info
+          disable_search: true
+          fail_ci_if_error: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository }}
+          token: ${{ secrets.CODECOV_TOKEN }}

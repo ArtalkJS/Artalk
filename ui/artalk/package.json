@@ -109,6 +109,16 @@
         "default": "./dist/i18n/pt-PT.cjs"
       }
     },
+    "./i18n/ar": {
+      "import": {
+        "types": "./dist/i18n/ar.d.ts",
+        "default": "./dist/i18n/ar.mjs"
+      },
+      "require": {
+        "types": "./dist/i18n/ar.d.cts",
+        "default": "./dist/i18n/ar.cjs"
+      }
+    },
     "./i18n/*": "./dist/i18n/*",
     "./Artalk.css": "./dist/Artalk.css",
     "./ArtalkLite.css": "./dist/ArtalkLite.css",

@@ -49,7 +49,7 @@ export const Defaults: Readonly<RequiredExcept<Config, ExcludedKeys>> = {
     scrollable: false,
   },
 
-  imgUpload: true,
+  imgUpload: ARTALK_LITE ? false : true,
   imgLazyLoad: false,
   reqTimeout: 15000,
   versionCheck: true,

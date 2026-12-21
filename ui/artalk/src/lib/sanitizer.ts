@@ -1,4 +1,5 @@
 import DOMPurify from 'dompurify'
+import { htmlEncode } from './utils'
 
 const allowedTags = [
   'a',
@@ -125,6 +126,8 @@ function filterAttributes(root: HTMLTemplateElement): void {
 }
 
 export function sanitize(content: string): string {
+  if (ARTALK_LITE) return htmlEncode(content)
+
   // Keep Artalk's existing HTML allowlist while using a maintained, non-regex
   // parser. The second pass enforces per-tag attributes and URL restrictions.
   const sanitized = DOMPurify.sanitize(content, {

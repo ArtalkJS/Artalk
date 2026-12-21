@@ -45,7 +45,7 @@ export default class Submit extends EditorPlugin {
 
   private async do() {
     if (this.submitting || !this.mounted) return
-    if (this.kit.useDeps(Upload)?.pendingUploads) {
+    if (!ARTALK_LITE && this.kit.useDeps(Upload)?.pendingUploads) {
       this.kit.useEditor().showNotify($t('uploadPending'), 'w')
       return
     }

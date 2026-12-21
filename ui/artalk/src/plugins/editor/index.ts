@@ -31,9 +31,7 @@ const EDITOR_PLUGS: (typeof EditorPlugin)[] = [
   Closable,
 
   // Extensions
-  Emoticons,
-  Upload,
-  Preview,
+  ...(ARTALK_LITE ? [] : [Emoticons, Upload, Preview]),
 ]
 
 /**
@@ -44,10 +42,12 @@ export function getEnabledPlugs(
 ): (typeof EditorPlugin)[] {
   // The reference map of config and plugs
   // (for check if the plug is enabled)
-  const confRefs = new Map<typeof EditorPlugin, any>()
-  confRefs.set(Upload, conf.imgUpload)
-  confRefs.set(Emoticons, conf.emoticons)
-  confRefs.set(Preview, conf.preview)
+  const confRefs = new Map<typeof EditorPlugin, unknown>()
+  if (!ARTALK_LITE) {
+    confRefs.set(Upload, conf.imgUpload)
+    confRefs.set(Emoticons, conf.emoticons)
+    confRefs.set(Preview, conf.preview)
+  }
   confRefs.set(Mover, conf.editorTravel)
 
   return EDITOR_PLUGS.filter((p) => !confRefs.has(p) || !!confRefs.get(p))

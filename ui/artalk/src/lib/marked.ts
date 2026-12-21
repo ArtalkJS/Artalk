@@ -15,6 +15,14 @@ export interface MarkedInitOptions {
 
 /** Each widget owns its parser. Standalone callers keep the legacy exports below. */
 export function createMarkdown(getReplacers: () => Replacer[] | undefined = () => []) {
+  if (ARTALK_LITE) {
+    return {
+      getInstance: () => undefined,
+      configure(_options: MarkedInitOptions) {},
+      render: renderPlainText,
+    }
+  }
+
   let instance: Marked | undefined
   let defaults: MarkedOptions
   let configured: MarkedOptions = {}
@@ -100,4 +108,8 @@ function simpleMarked(src: string) {
       )
       .replace(/\n/g, '<br>')
   )
+}
+
+function renderPlainText(src: string): string {
+  return sanitize(src).replace(/\r\n?|\n/g, '<br>')
 }

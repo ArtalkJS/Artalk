@@ -18,7 +18,7 @@ import (
 func NewAdminCommand(app *ArtalkCmd) *cobra.Command {
 	adminCmd := &cobra.Command{
 		Use:   "admin",
-		Short: "Create or edit an administrator account",
+		Short: "Create or update an admin account",
 		Args:  cobra.NoArgs,
 		Run: func(cmd *cobra.Command, args []string) {
 			fmt.Println("--------------------------------")

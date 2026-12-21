@@ -28,7 +28,7 @@ func CacheFlush(app *core.App, router fiber.Router) {
 		}()
 
 		return common.RespData(c, Map{
-			"msg": i18n.T("Task executing in background, please wait..."),
+			"msg": i18n.T("Task is running in the background. Wait a moment."),
 		})
 	}))
 }

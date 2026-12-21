@@ -1,55 +1,55 @@
 # Email Notifications
 
-Artalk supports sending email notifications to users through various methods such as SMTP protocol, Alibaba Cloud Email Service, and system Sendmail command invocation.
+Artalk sends email notifications through SMTP, Alibaba Cloud DirectMail, or the system `sendmail` command.
 
-You can modify this configuration in the settings interface of the [Dashboard](../frontend/sidebar.md#settings), or configure it through [configuration files](./config.md#email-notifications-email) or [environment variables](../env.md#email-notifications).
+You can edit this configuration in [Dashboard Settings](../frontend/sidebar.md#settings), in the [configuration file](./config.md#email-notifications-email), or with [environment variables](../env.md#email-notifications).
 
 ## Configuration File
 
-The complete `email` configuration is as follows:
+Full `email` configuration:
 
 ```yaml
 # Email Notifications
 email:
-  enabled: false # Master Switch
-  send_type: smtp # Sending Method [smtp, ali_dm, sendmail]
-  send_name: '{{reply_nick}}' # Sender's Nickname
-  send_addr: example@qq.com # Sender's Address
-  mail_subject: '[{{site_name}}] You have received a reply from @{{reply_nick}}'
-  mail_tpl: default # Email Template File
+  enabled: false # Enable email notifications
+  send_type: smtp # Delivery method [smtp, ali_dm, sendmail]
+  send_name: '{{reply_nick}}' # Sender name
+  send_addr: example@qq.com # Sender email address
+  mail_subject: '[{{site_name}}] You received a reply from @{{reply_nick}}'
+  mail_tpl: default # Email template file
   smtp:
     host: smtp.qq.com
     port: 587
     username: example@qq.com
     password: ''
   ali_dm: # https://help.aliyun.com/document_detail/29444.html
-    access_key_id: '' # Access Key ID issued by Alibaba Cloud
-    access_key_secret: '' # Secret key for encryption
-    account_name: example@example.com # Sending address configured in the management console
+    access_key_id: '' # Alibaba Cloud Access Key ID
+    access_key_secret: '' # Alibaba Cloud Access Key Secret
+    account_name: example@example.com # Sender address configured in Alibaba Cloud Console
 ```
 
-### Choosing a Sending Method
+### Delivery Method
 
-The configuration item `enabled` enables email notifications, and `send_type` is used to select the sending method. Options are: `smtp`, `ali_dm`, `sendmail`.
+Set `enabled` to `true` and set `send_type` to `smtp`, `ali_dm`, or `sendmail`:
 
 ```yaml
 email:
   enabled: true
-  send_type: smtp # Sending Method
-  # Other configurations omitted...
+  send_type: smtp # Delivery method
+  # Other options omitted...
   smtp:
-    # SMTP Configuration...
+    # SMTP configuration...
   ali_dm:
-    # Alibaba Cloud Push Configuration...
+    # Alibaba Cloud DirectMail configuration...
 ```
 
-### SMTP Configuration
+### SMTP
 
 ```yaml
 # Email Notifications
 email:
   enabled: true
-  send_type: smtp # Selecting smtp
+  send_type: smtp
   smtp:
     host: smtp.qq.com
     port: 587
@@ -57,23 +57,23 @@ email:
     password: ''
 ```
 
-### Alibaba Cloud Push Configuration
+### Alibaba Cloud DirectMail
 
 ```yaml
 email:
   enabled: true
-  send_type: ali_dm # Selecting ali_dm
+  send_type: ali_dm
   ali_dm:
-    access_key_id: '' # Access Key ID issued by Alibaba Cloud
-    access_key_secret: '' # Secret key for encryption
-    account_name: example@example.com # Sending address configured in the management console
+    access_key_id: '' # Alibaba Cloud Access Key ID
+    access_key_secret: '' # Alibaba Cloud Access Key Secret
+    account_name: example@example.com # Sender address configured in Alibaba Cloud Console
 ```
 
-Refer to: [Alibaba Cloud Official Documentation](https://help.aliyun.com/document_detail/29444.html)
+Read the [Alibaba Cloud DirectMail documentation](https://help.aliyun.com/document_detail/29444.html) for setup details.
 
 ## Comment Replies
 
-The email will include a comment reply button, linking to the given PageKey on the frontend. If your `pageKey` configuration item is a "relative path" of the page, you need to set a URL for your site in the "[Dashboard](../frontend/sidebar.md#dashboard)" - "Site":
+Each notification email includes a reply link pointing to the page's `pageKey`. If `pageKey` uses a relative path, set a site URL under Site in the [Dashboard](../frontend/sidebar.md#dashboard):
 
 <img src="/images/sidebar/site_url.png" width="400px">
 
@@ -81,28 +81,26 @@ The email will include a comment reply button, linking to the given PageKey on t
 
 ### Template Variables
 
-You can use template variables in `mail_subject` and `mail_subject_to_admin` as well as in the email template file:
+You can use Mustache template variables (`{{variable_name}}`) in `mail_subject`, `mail_subject_to_admin`, and custom HTML email templates:
 
 ```yaml
 email:
-  # Other configurations omitted...
-  mail_subject: '[{{site_name}}] You have received a reply from @{{reply_nick}}'
-  mail_subject_to_admin: '[{{site_name}}] Your article "{{page_title}}" has a new reply'
-  mail_tpl: default # Email Template File
+  # Other options omitted...
+  mail_subject: '[{{site_name}}] You received a reply from @{{reply_nick}}'
+  mail_subject_to_admin: '[{{site_name}}] New reply on "{{page_title}}"'
+  mail_tpl: default # Email template file
 ```
 
-Variables follow the "Mustache" syntax, outputting a variable with `double braces` + `variable name`:
-
-**Basic Content Variables**
+Basic variables:
 
 ```yaml
 {{content}}        # Comment content
-{{link_to_reply}}  # Reply link
-{{nick}}           # Commenter's nickname
+{{link_to_reply}}  # Link to reply to the comment
+{{nick}}           # Commenter nickname
 {{page_title}}     # Page title
-{{page_url}}       # Page PageKey (URL)
-{{reply_content}}  # Content of the reply
-{{reply_nick}}     # Nickname of the reply target
+{{page_url}}       # Full page URL resolved from pageKey
+{{reply_content}}  # Reply content
+{{reply_nick}}     # Replier nickname
 {{site_name}}      # Site name
 {{site_url}}       # Site URL
 ```
@@ -110,7 +108,7 @@ Variables follow the "Mustache" syntax, outputting a variable with `double brace
 ::: details View Other Variables
 
 ```yaml
-# Comment Creator
+# Comment Author
 {{comment.badge_color}}
 {{comment.badge_name}}
 {{comment.content}}
@@ -148,7 +146,7 @@ Variables follow the "Mustache" syntax, outputting a variable with `double brace
 {{comment.vote_down}}
 {{comment.vote_up}}
 
-# Parent Comment (Comment that the creator is replying to)
+# Parent Comment (comment being replied to)
 {{parent_comment.badge_color}}
 {{parent_comment.badge_name}}
 {{parent_comment.content}}
@@ -269,7 +267,7 @@ Variables follow the "Mustache" syntax, outputting a variable with `double brace
   "parent_comment.site.first_url": "http://localhost:3000/",
   "parent_comment.site.id": 2,
   "parent_comment.site.name": "ArtalkDemo",
-  "parent_comment.site.urls.0": "http://localhost:3000/",
+  "parent_comment.site.urls": "http://localhost:3000/",
   "parent_comment.site.urls_raw": "http://localhost:3000/",
   "parent_comment.site_name": "ArtalkDemo",
   "parent_comment.time": "22:21:17",
@@ -284,42 +282,41 @@ Variables follow the "Mustache" syntax, outputting a variable with `double brace
 
 ### Custom Templates
 
-You can set `mail_tpl` to a "specific file path" to use an external custom email template.
-
-For example, set `mail_tpl` to `"/root/Artalk/data/mail_tpl/your_email_template.html"`
+Set `mail_tpl` to a file path on the server to use a custom HTML email template:
 
 ```yaml
 email:
   mail_tpl: /root/Artalk/data/mail_tpl/your_email_template.html
-  # Other configurations omitted...
+  # Other options omitted...
 ```
 
-Then, there should be a file at this path:
+Create the HTML template at that path:
 
 ```html
 <div>
-  <p>Hi, {{nick}}：</p>
-  <p>You have received a reply in “{{page_title}}”:</p>
+  <p>Hi, {{nick}}:</p>
+  <p>You received a reply on "{{page_title}}":</p>
   <div>
     <div>@{{reply_nick}}:</div>
     <div>{{reply_content}}</div>
   </div>
-  <p><a href="{{link_to_reply}}" target="_blank">Reply to the message »</a></p>
+  <p><a href="{{link_to_reply}}" target="_blank">Reply to this comment »</a></p>
 </div>
 ```
 
-Artalk includes many preset email templates, such as `mail_tpl: "default"`, which uses: [@ArtalkJS/Artalk:/internal/template/email_tpl/default.html](https://github.com/ArtalkJS/Artalk/blob/master/internal/template/email_tpl/default.html)
+Artalk includes built-in email templates. For example, `mail_tpl: "default"` uses [@ArtalkJS/Artalk/internal/template/email_tpl/default.html](https://github.com/ArtalkJS/Artalk/blob/master/internal/template/email_tpl/default.html).
 
-## Emails to Administrators
+## Emails to Admins
 
-Email notifications target both administrators and regular users. You can set different subjects for emails sent to administrators via the following configuration:
+Email notifications go to both admins and regular users. Set a separate subject for admin emails in `admin_notify`:
 
 ```yaml
 admin_notify:
-  enabled: true
-  mail_subject: '[{{site_name}}] Your article "{{page_title}}" has a new reply'
+  email:
+    enabled: true
+    mail_subject: '[{{site_name}}] New reply on "{{page_title}}"'
 ```
 
-Note: The old `email.mail_subject_to_admin` configuration item has been deprecated. Please use the above instead.
+Note: `email.mail_subject_to_admin` is deprecated. Use `admin_notify.email.mail_subject` instead.
 
-Artalk supports various methods to send notifications to administrators, not limited to emails. Refer to: [Diverse Push Notifications](./admin_notify.md#email-notifications).
+Artalk also supports sending admin notifications to channels other than email. Read [Push Notifications](./admin_notify.md#email-notifications).

@@ -1,109 +1,90 @@
-# <span class="wave">👋</span> Hello Friend
+# Introduction
 
-Artalk is a simple yet feature-rich commenting system that you can effortlessly deploy and integrate into any blog, website, or web application.
-
-![](https://user-images.githubusercontent.com/22412567/141147152-df30a0ff-bf41-42ee-9958-4722206a7a90.png)
+Artalk is a fast, lightweight, self-hosted open-source comment system built with Go and Vanilla JS. You can deploy it with Docker or a single binary and add privacy-first comments to any blog, static site, or web application.
 
 ## Key Features
 
-**Lightweight Design**
+### Lightweight Design
 
-The front end uses TypeScript (Vanilla JS), lightweight and free of redundant dependencies, only ~40KB (gzipped).
+The Artalk client uses TypeScript and Vanilla JS with no framework dependencies. The gzipped bundle is about 40 KB.
 
-The back end, rewritten in Golang (Artalk v2), is cross-platform, compact, and fully featured, allowing for rapid deployment.
+The Artalk server (v2) is written in Go with SQLite, MySQL, and PostgreSQL support. It compiles to a single cross-platform binary with low memory usage.
 
-**“Small but Complete”**
+### Built-In Features
 
-Artalk's features include but are not limited to:
+Artalk includes these features by default:
 
 <!-- features -->
-* [Sidebar](https://artalk.js.org/guide/frontend/sidebar.html): Quick management, intuitive browsing
-* [Social Login](https://artalk.js.org/guide/frontend/auth.html): Fast login via social accounts
-* [Email Notification](https://artalk.js.org/guide/backend/email.html): Various sending methods, email templates
-* [Diverse Push](https://artalk.js.org/guide/backend/admin_notify.html): Multiple push methods, notification templates
-* [Site Notification](https://artalk.js.org/guide/frontend/sidebar.html): Red dot marks, mention list
-* [Captcha](https://artalk.js.org/guide/backend/captcha.html): Various verification types, frequency limits
-* [Comment Moderation](https://artalk.js.org/guide/backend/moderator.html): Content detection, spam interception
-* [Image Upload](https://artalk.js.org/guide/backend/img-upload.html): Custom upload, supports image hosting
-* [Markdown](https://artalk.js.org/guide/intro.html): Supports Markdown syntax
-* [Emoji Pack](https://artalk.js.org/guide/frontend/emoticons.html): Compatible with OwO, quick integration
-* [Multi-Site](https://artalk.js.org/guide/backend/multi-site.html): Site isolation, centralized management
-* [Admin](https://artalk.js.org/guide/backend/multi-site.html): Password verification, badge identification
-* [Page Management](https://artalk.js.org/guide/frontend/sidebar.html): Quick view, one-click title navigation
-* [Page View Statistics](https://artalk.js.org/guide/frontend/pv.html): Easily track page views
-* [Hierarchical Structure](https://artalk.js.org/guide/frontend/config.html#nestmax): Nested paginated list, infinite scroll
-* [Comment Voting](https://artalk.js.org/guide/frontend/config.html#vote): Upvote or downvote comments
-* [Comment Sorting](https://artalk.js.org/guide/frontend/config.html#listsort): Various sorting options, freely selectable
-* [Comment Search](https://artalk.js.org/guide/frontend/sidebar.html): Quick comment content search
-* [Comment Pinning](https://artalk.js.org/guide/frontend/sidebar.html): Pin important messages
-* [View Author Only](https://artalk.js.org/guide/frontend/config.html): Show only the author's comments
-* [Comment Jump](https://artalk.js.org/guide/intro.html): Quickly jump to quoted comment
-* [Auto Save](https://artalk.js.org/guide/frontend/config.html): Content loss prevention
-* [IP Region](https://artalk.js.org/guide/frontend/ip-region.html): Display user's IP region
-* [Data Migration](https://artalk.js.org/guide/transfer.html): Free migration, quick backup
-* [Image Lightbox](https://artalk.js.org/guide/frontend/lightbox.html): Quick integration of image lightbox
-* [Image Lazy Load](https://artalk.js.org/guide/frontend/img-lazy-load.html): Lazy load images, optimize experience
-* [Latex](https://artalk.js.org/guide/frontend/latex.html): Integrate Latex formula parsing
-* [Night Mode](https://artalk.js.org/guide/frontend/config.html#darkmode): Switch to night mode
-* [Extension Plugin](https://artalk.js.org/develop/plugin.html): Create more possibilities
-* [Multi-Language](https://artalk.js.org/guide/frontend/i18n.html): Switch between multiple languages
-* [Command Line](https://artalk.js.org/guide/backend/config.html): Command line operation management
-* [API Documentation](https://artalk.js.org/http-api.html): Provides OpenAPI format documentation
-* [Program Upgrade](https://artalk.js.org/guide/backend/update.html): Version check, one-click upgrade
+* [Sidebar](https://artalk.js.org/guide/frontend/sidebar.html): Built-in admin Dashboard and notification panel
+* [Social Sign-In](https://artalk.js.org/guide/frontend/auth.html): OAuth2, OIDC, SSO, and email sign-in
+* [Email Notifications](https://artalk.js.org/guide/backend/email.html): SMTP, Alibaba Cloud DirectMail, and HTML templates
+* [Push Notifications](https://artalk.js.org/guide/backend/admin_notify.html): Telegram, Slack, Lark, DingTalk, Bark, LINE, WebHook
+* [In-App Notifications](https://artalk.js.org/guide/frontend/sidebar.html): Unread badges, replies, and mentions list
+* [CAPTCHA](https://artalk.js.org/guide/backend/captcha.html): Turnstile, reCAPTCHA, hCaptcha, GeeTest, Cap, image
+* [Comment Moderation](https://artalk.js.org/guide/backend/moderator.html): Akismet, cloud anti-spam APIs, and keyword filters
+* [Image Upload](https://artalk.js.org/guide/backend/img-upload.html): Local storage, UpGit image hosts, and custom APIs
+* [Markdown](https://artalk.js.org/guide/intro.html): Rich Markdown comments with code highlighting
+* [Emoticons](https://artalk.js.org/guide/frontend/emoticons.html): OwO-compatible custom emoji and sticker packs
+* [Multi-Site](https://artalk.js.org/guide/backend/multi-site.html): Host and isolate multiple sites in one server
+* [Admin](https://artalk.js.org/guide/backend/multi-site.html): Password protection and custom admin role badges
+* [Page Management](https://artalk.js.org/guide/frontend/sidebar.html): Manage pages, auto-fetch titles, and jump in one click
+* [Page Views](https://artalk.js.org/guide/frontend/pv.html): Built-in lightweight page view counter
+* [Nested Comments](https://artalk.js.org/guide/frontend/config.html#nestmax): Threaded replies with pagination and infinite scroll
+* [Comment Voting](https://artalk.js.org/guide/frontend/config.html#vote): Upvote and downvote comments and pages
+* [Comment Sorting](https://artalk.js.org/guide/frontend/config.html#listsort): Sort comments by latest, oldest, or top voted
+* [Comment Search](https://artalk.js.org/guide/frontend/sidebar.html): Full-text comment search in the sidebar
+* [Pinned Comments](https://artalk.js.org/guide/frontend/sidebar.html): Pin important announcements and replies to the top
+* [Author-Only Filter](https://artalk.js.org/guide/frontend/config.html): Filter discussions to show the page author only
+* [Jump to Comment](https://artalk.js.org/guide/intro.html): Jump directly to any quoted or linked comment
+* [Auto-Save](https://artalk.js.org/guide/frontend/config.html): Automatic browser draft recovery to prevent data loss
+* [IP Region](https://artalk.js.org/guide/frontend/ip-region.html): Display commenter IP geolocation using offline databases
+* [Data Migration](https://artalk.js.org/guide/transfer.html): Migrate from Disqus, WordPress, Waline, Twikoo, and more
+* [Image Lightbox](https://artalk.js.org/guide/frontend/lightbox.html): Built-in lightbox zoom for comment images
+* [Image Lazy Loading](https://artalk.js.org/guide/frontend/img-lazy-load.html): On-demand image loading for faster page speed
+* [LaTeX](https://artalk.js.org/guide/frontend/latex.html): KaTeX formula rendering for math and technical blogs
+* [Dark Mode](https://artalk.js.org/guide/frontend/config.html#darkmode): Automatic and manual light/dark theme switching
+* [Plugins](https://artalk.js.org/develop/plugin.html): Modular plugin system for custom features and themes
+* [Multi-Language](https://artalk.js.org/guide/frontend/i18n.html): Built-in i18n with 10+ interface languages
+* [CLI](https://artalk.js.org/guide/backend/config.html): Full CLI for server management, import, and export
+* [API Documentation](https://artalk.js.org/http-api.html): Complete OpenAPI / Swagger HTTP API reference
+* [Upgrades](https://artalk.js.org/guide/backend/update.html): Version checks and one-command binary upgrades
 <!-- /features -->
 
-We are not exhaustive; more exciting features await your discovery!
+### Wide Compatibility
 
-**“Unlimited Blade Works”**
-
-Artalk is continually growing; your creativity drives its evolution, and your contributions add value!
-
-Whether it's a front-end project using Vue, React, Svelte, or a blog system like WordPress, Typecho, Hexo, Artalk can be quickly integrated. With everyone's ingenuity, we believe Artalk can adapt to various business scenarios.
+You can add Artalk to web frameworks such as Vue, React, and Svelte. You can also add it to blog platforms and static site generators such as WordPress, Typecho, Hugo, Hexo, and VitePress.
 
 ## User Experience
 
-We believe elegant design brings excellent user experience, which helps projects go further.
+Clean design helps readers focus on discussion. Artalk was designed in Figma so that its interface fits into modern websites. It includes role badges, flat and nested thread modes, pagination, and responsive layouts for desktop and mobile screens.
 
-"Ordinary but not mediocre design" - The design tool Figma, favored by professional UI designers, played a significant role in Artalk's redesign. We pre-designed user-friendly, modern interfaces with Figma, then wrote front-end styles to seamlessly blend them into modern websites. This resulted in a simple and fresh interface. Additionally, we designed user identity badges, comment tile/infinite nesting modes, comment pagination, and ensured compatibility with various screen sizes, offering unlimited content in limited space.
+Artalk stores profile fields and comment drafts in the browser cache. Visitors do not lose their text if a page reloads or closes by mistake.
 
-"Collapse in an instant" - For unoptimized commenting systems, users might need to repeatedly enter personal information, and their painstakingly typed insights could be lost due to unexpected situations. Knowing that an adult's collapse can happen in an instant, Artalk uses browser caching to auto-fill user information and auto-save comment data, allowing users to express their thoughts with minimal effort.
+Artalk includes a default set of emoticons and supports custom image emoticons.
 
-"Rich site expressions to rekindle comment enthusiasm" - Monotonous emoticons might dampen visitor enthusiasm for commenting. Hence, Artalk comes with a carefully selected humorous emoticon set. Additionally, Artalk supports custom image emoticons.
+Site admins manage multiple sites from the [Dashboard](./frontend/sidebar.md#dashboard) in the sidebar. All requests use a standard HTTP API and run asynchronously to reduce server load. Built-in moderation rules block spam comments automatically.
 
-"Is what you love your life?" - User experience isn't just about visitors; it's also about site admins. Artalk features user-friendly design for site admins, integrating management tools into the [dashboard](./frontend/sidebar.md#控制中心) in the sidebar. Admin users can easily manage multiple sites, with all data exchanged through standardized APIs and processed asynchronously, reducing data processing blockages and service resource usage. For potential spam, Artalk supports automatic filtering, reducing admin workload and keeping the site clean.
+## Community
 
-We hope Artalk not only fulfills the basic functions of a commenting system but also becomes a bridge for **knowledge sharers and learners to exchange ideas**, helping knowledge creators realize their value.
+Artalk keeps setup simple while providing complete features.
 
-## Community Philosophy
+We pushed the [first commit](https://github.com/ArtalkJS/Artalk/commit/66128e2c8d9a8ac00a8d1498ff0ec035a7727daf) to GitHub on October 2, 2018, and released v2 on October 20, 2021. The maintainer team is small, so community reports and contributions matter.
 
-“**Simplify Complexity, Remarkable Simplicity**”
+Contributors of all experience levels are welcome. If you find a bug or a missing feature, open a thread in [Issues](https://github.com/ArtalkJS/Artalk/issues) or [Discussions](https://github.com/ArtalkJS/Artalk/discussions). If you want to write code, browse the source repositories at [@ArtalkJS](https://github.com/ArtalkJS).
 
-Artalk aims to achieve **rich** functionality while being as **simple** as possible.
+Keep discussions direct and respectful. Before you ask a question, read [How to Ask Questions the Smart Way](http://www.catb.org/~esr/faqs/smart-questions.html). Give clear steps to reproduce your problem and avoid personal attacks.
 
-On October 2, 2018, Artalk's [first line of code](https://github.com/ArtalkJS/Artalk/commit/66128e2c8d9a8ac00a8d1498ff0ec035a7727daf) was pushed to GitHub. It wasn't until October 20, 2021, that version v2 was released. Due to a small team and limited developer time, the project's overall progress has been slow. We greatly need the power of the community, whether it's reporting bugs or providing new feature ideas, we eagerly anticipate your contributions.
+The Artalk source code uses the [MIT](https://github.com/ArtalkJS/Artalk/blob/master/LICENSE) license. The documentation uses the [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) license.
 
-The Artalk community is an inclusive and open community. We welcome people of all skill levels to help/participate in project development. If you are a beginner, besides actively learning project-related knowledge, you can also try deploying and using Artalk, finding and confirming its shortcomings during use, and then posting relevant discussions in the project's [Issues](https://github.com/ArtalkJS/Artalk/issues) or [Discussions](https://github.com/ArtalkJS/Artalk/discussions) to help developers better locate issues and make optimizations faster. If you are a skilled developer, you can find all the project source code at [@ArtalkJS](https://github.com/ArtalkJS). Combined with this documentation, we believe it shouldn't be difficult to understand. Whether it's optimizing the front-end and back-end structure, implementing new features, or writing community projects, we look forward to Artalk being invigorated with fresh blood.
+::: tip How to Contribute
 
-“More action, less talk” - The Artalk community does not welcome meaningless disputes. We hope community members coexist harmoniously and contribute ideas for community development. Before raising a question, you should read "[How to Ask Questions the Smart Way](https://lug.ustc.edu.cn/wiki/doc/smart-questions/)", as this may determine whether you get a useful answer. Before expressing an opinion, you should maintain basic etiquette, such as keeping a calm attitude, using appropriate language, and avoiding abusive language, sarcasm, or disrespecting others' beliefs and positions.
-
-As advocates and practitioners of open-source spirit, we believe the free software we create should be freely used, studied, modified, and shared. This project's main program is open-sourced under the [MIT](https://github.com/ArtalkJS/Artalk/blob/master/LICENSE) license, and the documentation is under the [CC](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh) license.
-::: tip Want to Contribute to the Community?
-
-- Browse developer resources ([Developer Documentation](../develop/index.md) / [CONTRIBUTING.md](https://github.com/ArtalkJS/Artalk/blob/master/CONTRIBUTING.md))
-- Maintain Artalk backend (code repository [@ArtalkJS/Artalk:/](https://github.com/ArtalkJS/Artalk))
-- Maintain Artalk frontend (code repository [@ArtalkJS/Artalk:/ui](https://github.com/ArtalkJS/Artalk/tree/master/ui))
-- Improve Artalk documentation (code repository [@ArtalkJS/Artalk:/docs](https://github.com/ArtalkJS/Artalk/tree/master/docs))
-- Translate multi-language i18n (see [Multi-language Guide](./frontend/i18n.html))
-- Enhance data migration tools (code repository [@ArtalkJS/Artransfer](https://github.com/ArtalkJS/Artransfer))
-- Share your ideas (leave a comment below / [Discussions](https://github.com/ArtalkJS/Artalk/discussions))
-- Write related community projects (plugins, deployment tutorials, etc.)
+- Read the [Developer Documentation](../develop/index.md) and [CONTRIBUTING.md](https://github.com/ArtalkJS/Artalk/blob/master/CONTRIBUTING.md)
+- Maintain the Artalk server in [@ArtalkJS/Artalk](https://github.com/ArtalkJS/Artalk)
+- Maintain the Artalk client in [@ArtalkJS/Artalk/ui](https://github.com/ArtalkJS/Artalk/tree/master/ui)
+- Improve the documentation in [@ArtalkJS/Artalk/docs](https://github.com/ArtalkJS/Artalk/tree/master/docs)
+- Translate interface text by following the [Multi-Language Guide](./frontend/i18n.html)
+- Improve the migration tool in [@ArtalkJS/Artransfer](https://github.com/ArtalkJS/Artransfer)
+- Share ideas in the comments below or in [Discussions](https://github.com/ArtalkJS/Artalk/discussions)
+- Build plugins and write deployment guides
 
 :::
-
-## In Conclusion
-
-By now, you should have a basic understanding of Artalk. Whether you choose to use Artalk or not, we greatly appreciate your attention. If Artalk does not yet meet your needs, we hope you can offer sharp suggestions to help it grow.
-
-Welcome to Artalk,
-
-Take off! 🛫️

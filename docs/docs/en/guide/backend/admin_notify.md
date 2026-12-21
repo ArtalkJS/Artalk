@@ -1,27 +1,25 @@
-# Multi-channel Notifications
+# Push Notifications
 
-Artalk supports sending administrator notifications through its multi-channel notification feature in various ways.
+Artalk can send admin notifications through multiple channels at the same time. Supported platforms are Telegram, Lark, DingTalk, Bark, Slack, LINE, and WebHook.
 
-Supported platforms include **Telegram**, **Feishu**, **DingTalk**, **Bark**, **Slack**, and **LINE**, with the ability to enable multiple methods simultaneously.
-
-You can modify these configurations in the settings interface of the [Dashboard](../frontend/sidebar.md#Settings) or via the [configuration file](../backend/config.md#multi-channel-notifications-admin-notify) or [environment variables](../env.md#multi-channel-notifications).
+You can edit this configuration in [Dashboard Settings](../frontend/sidebar.md#settings), in the [configuration file](./config.md#push-notifications-admin_notify), or with [environment variables](../env.md#push-notifications).
 
 ## Configuration File
 
-The complete `admin_notify` configuration is as follows:
+Full `admin_notify` configuration:
 
-::: details Click to reveal
+::: details View YAML
 
 ```yaml
-# Multi-channel Notifications
+# Push Notifications
 admin_notify:
   # Notification Template
   notify_tpl: default
   noise_mode: false
-  # Email notification for administrators
+  # Admin email notifications
   email:
-    enabled: true # Disable email notifications for administrators when using other push methods
-    mail_subject: '[{{site_name}}] Your article "{{page_title}}" has a new reply'
+    enabled: true # Disable if you use other push channels for admins
+    mail_subject: '[{{site_name}}] New reply on "{{page_title}}"'
     mail_tpl: ''
   # Telegram
   telegram:
@@ -29,7 +27,7 @@ admin_notify:
     api_token: ''
     receivers:
       - 7777777
-  # Feishu
+  # Lark
   lark:
     enabled: false
     webhook_url: ''
@@ -66,25 +64,24 @@ admin_notify:
 
 ## Email Notifications
 
-Send message notifications to administrators via email.
+Send admin notifications by email:
 
 ```yaml
 admin_notify:
-  enabled: true # Disable email notifications for administrators when using other push methods
-  mail_subject: '[{{site_name}}] Your article "{{page_title}}" has a new reply'
-  mail_tpl: ''
+  email:
+    enabled: true # Disable if you use other push channels for admins
+    mail_subject: '[{{site_name}}] New reply on "{{page_title}}"'
+    mail_tpl: ''
 ```
 
-You can disable email notifications when using other push methods.
+If you use another notification channel for admins, you can disable admin email notifications here.
 
-Before doing this, you need to configure the global email sending functionality: [refer here](./email.md).
+Before using this option, configure global [Email Notifications](./email.md).
 
-### Administrator Email Template
+### Admin Email Template
 
-- The `mail_subject` configuration item is the email subject sent to the administrator.
-- The `mail_tpl` configuration item specifies the email template for the administrator (fill in the email template file path).
-
-  (If this item is empty, it will inherit the `email.mail_tpl` configuration item).
+- `mail_subject`: Subject line for admin emails.
+- `mail_tpl`: File path to a custom HTML [email template](./email.md#email-templates) for admins. If empty, Artalk uses `email.mail_tpl`.
 
 ## Telegram
 
@@ -98,26 +95,25 @@ admin_notify:
       - 7777777
 ```
 
-- `api_token`: The API token for the TG Bot.
-- `receivers`: The numeric IDs of the message recipients, multiple recipients can be set.
+- `api_token`: API token for your Telegram bot.
+- `receivers`: Numeric chat IDs that receive notifications. You can add multiple IDs.
 
-### Creating a TG Bot
+### Create a Telegram Bot
 
-Search for `@BotFather`, reply with `/newbot`, and follow the prompts to create a new TG bot.
+1. Search for `@BotFather` on Telegram, send `/newbot`, and follow the prompts to create a bot.
 
 ![](/images/notify/tg-1.png)
 
-The red text is the `api_token` you need to fill in Artalk's configuration.
-
-Fill in the `receivers` field with the numeric IDs of the accounts that need to receive messages. You can use `@RawDataBot` to get these IDs, as shown:
+2. Copy the API token highlighted above into `api_token`.
+3. Send a message to `@RawDataBot` to get your numeric chat ID, then add it to `receivers`:
 
 ![](/images/notify/tg-2.png)
 
-For more details, refer to: [Bots: An introduction for developers - Telegram](https://core.telegram.org/bots)
+Read the [Telegram Bot documentation](https://core.telegram.org/bots) for details.
 
 ::: tip
 
-Given the complex network environment, if you need to use a proxy, configure the environment variable before starting Artalk, for example:
+If your host needs a proxy to reach Telegram, set `https_proxy` before starting Artalk:
 
 ```sh
 export https_proxy=http://127.0.0.1:7890
@@ -125,33 +121,33 @@ export https_proxy=http://127.0.0.1:7890
 
 :::
 
-## Feishu
+## Lark
 
 ```yaml
 admin_notify:
-  # Feishu
+  # Lark
   lark:
     enabled: true
     webhook_url: ''
 ```
 
-- `webhook_url`: The WebHook address obtained when creating the group bot.
+- `webhook_url`: Webhook URL created for your Lark group bot.
 
-### Creating a Group Bot
+### Create a Group Bot
 
-Click the plus sign at the top to create a new group:
+1. Click the plus icon at the top of Lark to create a new group:
 
 ![](/images/notify/lark-1.png)
 
-Find "Group Settings" on the right, select "Group Bot", click "Add Bot", choose "Custom Bot", and follow the prompts to create it.
+2. Open Group Settings on the right, select Bots, click Add Bot, choose Custom Bot, and finish setup.
 
 <img src="/images/notify/lark-2.png" width="700px">
 
-Copy the WebHook address as shown above and modify Artalk's `webhook_url` configuration.
+3. Copy the webhook URL and set it in `webhook_url`:
 
 <img src="/images/notify/lark-3.png" width="400px">
 
-For more details, refer to: [Feishu Help Center Documentation](https://www.feishu.cn/hc/zh-CN/articles/360024984973)
+Read the [Lark custom bot guide](https://www.feishu.cn/hc/zh-CN/articles/360024984973) for details.
 
 ## DingTalk
 
@@ -164,7 +160,7 @@ admin_notify:
     secret: ''
 ```
 
-Refer to: [DingTalk Open Documentation](https://open.dingtalk.com/document/robots/custom-robot-access)
+Read the [DingTalk custom bot documentation](https://open.dingtalk.com/document/robots/custom-robot-access) for setup details.
 
 ## Bark
 
@@ -176,9 +172,9 @@ admin_notify:
     server: http://day.app/xxxxxxx/
 ```
 
-[Bark](https://github.com/Finb/Bark) is an open-source iOS app that [supports self-hosting](https://github.com/Finb/bark-server), allowing you to easily push messages to your iOS device.
+[Bark](https://github.com/Finb/Bark) is an open-source iOS app that supports [self-hosting](https://github.com/Finb/bark-server) and sends push notifications to iOS devices.
 
-You can search and download it from the App Store and get the `server` configuration item to fill in Artalk:
+Install Bark from the App Store and copy your personal push URL into `server`:
 
 <img src="/images/notify/bark.png" width="700px">
 
@@ -215,7 +211,7 @@ admin_notify:
   notify_tpl: default
 ```
 
-The `admin_notify.notify_tpl` configuration item can be set to a custom notification template file path. The default notification template is:
+Set `admin_notify.notify_tpl` to a file path on the server to use a custom notification template. Default template:
 
 ```
 @{{reply_nick}}:
@@ -225,35 +221,33 @@ The `admin_notify.notify_tpl` configuration item can be set to a custom notifica
 {{link_to_reply}}
 ```
 
-The available variables are the same as in the email template, refer to: [Email Template](./email.md#邮件模板)
+Notification templates support the same variables as [Email Templates](./email.md#email-templates).
 
-## Notify Pending Comments `notify_pending`
+## Notify on Pending Comments (`notify_pending`)
 
 ```yaml
 admin_notify:
   notify_pending: false
 ```
 
-`notify_pending` is turned off by default. When set to `false`, pending comments will not send notifications. You can view all pending comments in the Dashboard.
+`notify_pending` is `false` by default. When `false`, pending comments do not trigger notifications. View all pending comments in the Dashboard.
 
-## Noise Mode `noise_mode`
+## Noise Mode (`noise_mode`)
 
 ```yaml
 admin_notify:
   noise_mode: false
 ```
 
-`noise_mode` is turned off by default. When set to `false`, only messages directed to the administrator will send notifications. For example, communication between "User A" and "User B" will not notify the administrator.
+`noise_mode` is `false` by default. When `false`, admins receive notifications only for root comments and direct replies to an admin. Replies between two regular users do not notify admins.
 
-Note: When `moderator.pending_default` is set to `true`, noise_mode is always enabled.
+Note: When `moderator.pending_default` is `true`, `noise_mode` is always enabled.
 
 ## WebHook Callback
 
-When WebHook is enabled, a new comment will send a **POST** request with `application/json` type Body data to the specified WebHook address.
+When WebHook is enabled, Artalk sends an HTTP `POST` request with an `application/json` body to `url` whenever a new comment is created.
 
-You can write your own server-side code to handle requests from Artalk.
-
-**Artalk Configuration File**
+Configuration:
 
 ```yaml
 admin_notify:
@@ -262,18 +256,16 @@ admin_notify:
     url: http://localhost:8080/
 ```
 
-**Body Data Content**
+JSON payload fields:
 
-`application/json` type
+| Key | Type | Description |
+| --- | --- | --- |
+| `notify_subject` | String | Notification subject from `admin_notify.notify_subject` |
+| `notify_body` | String | Rendered notification text from `admin_notify.notify_tpl` |
+| `comment` | Object | New comment object |
+| `parent_comment` | Object | Parent comment object, or `null` for a root comment |
 
-| Key              | Description       | Type   | Remarks                                   |
-| ---------------- | ----------------- | ------ | ----------------------------------------- |
-| `notify_subject` | Notification Title | String | Corresponds to the admin_notify.notify_subject configuration item |
-| `notify_body`    | Notification Content | String | Rendered according to the admin_notify.notify_tpl template |
-| `comment`        | Comment Content   | Object | New comment data object                   |
-| `parent_comment` | Target of Comment Reply | Object | If it's a root comment, the value is null |
-
-**Body Data Sample**
+Sample JSON payload:
 
 ```js
 {
@@ -306,7 +298,7 @@ admin_notify:
 }
 ```
 
-**Node.js Express Handling Example**
+### Node.js Express Example
 
 ```js
 const express = require('express')
@@ -328,7 +320,7 @@ app.post('/', (request, response) => {
 app.listen(8080)
 ```
 
-**Node.js HTTP Handling Example**
+### Node.js HTTP Example
 
 ```js
 const http = require('http')
@@ -358,17 +350,17 @@ const server = http.createServer(requestListener)
 server.listen(8080)
 ```
 
-**PHP Laravel Handling Example**
+### PHP Laravel Example
 
 ```php
-Route::get('/', function (Request $request) {
+Route::post('/', function (Request $request) {
     $data = $request->json()->all();
     $notify_subject = $data["notify_subject"];
     $notify_body    = $data["notify_body"];
 });
 ```
 
-**Golang net/http Handling Example**
+### Go `net/http` Example
 
 ```go
 package main

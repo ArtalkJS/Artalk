@@ -1,12 +1,12 @@
-# 🛬 Data Migration
+# Data Migration
 
 ## Data Bundle
 
-The data bundle (Artrans = Art + Ran) is the Artalk persistent data storage standard format.
+Artrans (Art + Ran) is the standard format that Artalk uses to import, export, and back up comments.
 
 ::: details Artran Format Definition
 
-We define it as follows: each comment data (Object) is called an Artran, and multiple comment data together form Artrans (Array type).
+Each comment object is an Artran. A JSON array of comment objects is Artrans.
 
 ```json
 {
@@ -25,7 +25,7 @@ We define it as follows: each comment data (Object) is called an Artran, and mul
   "email": "qwqcode@github.com",
   "link": "https://qwqaq.com",
   "password": "",
-  "badge_name": "Administrator",
+  "badge_name": "Admin",
   "badge_color": "#FF716D",
   "page_key": "https://artalk.js.org/guide/transfer.html",
   "page_title": "Data Migration",
@@ -35,46 +35,43 @@ We define it as follows: each comment data (Object) is called an Artran, and mul
 }
 ```
 
-We call a JSON array Artrans, and each Object item within the array is an Artran (without the s).
-
 :::
 
 ## Conversion Tool
 
-Use the following tool to convert comment data from other formats to Artrans, and then import them into Artalk. [Open in a new window](https://artransfer.netlify.app)
+Use this tool to convert comments from other comment systems into Artrans format before importing them into Artalk. [Open in a new window](https://artransfer.netlify.app)
 
 <Artransfer />
 
 ::: tip
 
-The following text provides various methods to obtain source data for reference; if you encounter any issues, please submit feedback via [issue](https://github.com/ArtalkJS/Artransfer/issues).
+The sections below explain how to export source data from each system. If you find a problem, open an [issue](https://github.com/ArtalkJS/Artransfer/issues).
 
 :::
 
 ## Data Import
 
-Data files converted to the `.artrans` format can be imported into Artalk:
+You can import `.artrans` files into Artalk in two ways:
 
-- **Dashboard Import**: You can find the "Migration" tab in the "[Dashboard](./frontend/sidebar.md#control-center)" and follow the prompts to import Artrans.
-- **Command Line Import**: Refer to [Command Line Import](#command-line-import).
+- In the [Dashboard](./frontend/sidebar.md#dashboard), open the Migration tab and follow the on-screen prompts.
+- From the command line, follow [Command Line Import](#command-line-import).
 
 ## Obtaining Source Data
 
 ### Typecho
 
-**Install Plugin to Obtain Artrans**
+Option 1: Export with the Typecho plugin.
 
-We provide an Artrans export plugin:
+1. Download the [ArtransExporter plugin](https://github.com/ArtalkJS/Artrans-Typecho/releases/download/v1.0.0/ArtransExporter.zip) and extract it to `/usr/plugins/` in your Typecho directory.
+2. Open the Typecho admin panel, go to Console > Plugins, and enable `ArtransExporter`.
+3. Go to Console > Export Comments (Artrans) to export all comments in Artrans format.
 
-1. Click "[here](https://github.com/ArtalkJS/Artrans-Typecho/releases/download/v1.0.0/ArtransExporter.zip)" to download the plugin and "unzip" it into the Typecho directory `/usr/plugins/`.
-2. Go to the Typecho backend "Console - Plugins" to enable the "ArtransExporter" plugin.
-3. Go to "Console - Export Comments (Artrans)" to export all Typecho comments in Artrans format.
+Option 2: Export directly from the database.
 
-**Direct Database Connection to Obtain Artrans**
+If your Typecho site is offline and you still have the database, use `Artransfer-CLI` to connect to the database directly.
 
-If your blog is no longer active but the database still exists, you can use our command line tool that supports direct connection to the Typecho database.
-
-[Download Artransfer-CLI](https://github.com/ArtalkJS/Artransfer-CLI/releases), unzip the package, and execute:
+1. Download and extract [Artransfer-CLI](https://github.com/ArtalkJS/Artransfer-CLI/releases).
+2. Run this command with your database details:
 
 ```sh
 ./artransfer typecho \
@@ -86,32 +83,32 @@ If your blog is no longer active but the database still exists, you can use our 
     --name="typecho_database_name"
 ```
 
-After execution, you will get a file in Artrans format:
+The command creates an `.artrans` file in the current directory:
 
 ```sh
 > ls
 typecho-20220424-202246.artrans
 ```
 
-Note: It supports connecting to various databases. For more details, refer to [here](https://github.com/ArtalkJS/Artransfer-CLI).
+`Artransfer-CLI` supports multiple database engines. See the [Artransfer-CLI repository](https://github.com/ArtalkJS/Artransfer-CLI) for details.
 
 ### WordPress
 
-Go to the WordPress backend "Tools - Export", check "All Content", and export the file. You can then use the [conversion tool](#conversion-tool) for conversion.
+Open the WordPress admin panel, go to Tools > Export, select All Content, and export the file. Convert the exported file with the [conversion tool](#conversion-tool).
 
 ![](/images/transfer/wordpress.png)
 
 ### Valine
 
-Go to the [LeanCloud backend](https://console.leancloud.cn/) to export the comment data file in JSON format, then use the [conversion tool](#conversion-tool) for conversion.
+Open the [LeanCloud Console](https://console.leancloud.cn/) and export your comment table as a JSON file. Convert the file with the [conversion tool](#conversion-tool).
 
 ![](/images/transfer/leancloud.png)
 
 ### Waline
 
-Using the LeanCloud database, Waline can refer to the above method for Valine as their formats are similar.
+If your Waline instance uses LeanCloud, follow the Valine steps above.
 
-For independently deployed Waline, download [Artransfer-CLI](https://github.com/ArtalkJS/Artransfer-CLI/releases) to connect to the local database for export. Execute the command line:
+If you self-host Waline with your own database, use [Artransfer-CLI](https://github.com/ArtalkJS/Artransfer-CLI/releases) to export directly:
 
 ```bash
 ./artransfer waline \
@@ -124,52 +121,53 @@ For independently deployed Waline, download [Artransfer-CLI](https://github.com/
     --table-prefix="wl_"
 ```
 
-You will obtain a data file in Artrans format, then [import into Artalk](#how-to-import-artrans).
+After the command creates the `.artrans` file, follow [Data Import](#data-import).
 
-Note: It supports connecting to various databases. For more details, refer to [here](https://github.com/ArtalkJS/Artransfer-CLI).
+`Artransfer-CLI` supports multiple database engines. See the [Artransfer-CLI repository](https://github.com/ArtalkJS/Artransfer-CLI) for details.
 
 ### Disqus
 
-Go to the [Disqus backend](https://disqus.com/admin), find "Moderation - Export" and click to export. Disqus will send a `.gz` compressed package to your email. After extracting, you will get a `.xml` data file, which you can then use the [conversion tool](#conversion-tool) to convert to Artrans.
+Open [Disqus Admin](https://disqus.com/admin), go to Moderation > Export, and start an export. Disqus sends a `.gz` archive to your email. Extract the `.xml` file from the archive and convert it with the [conversion tool](#conversion-tool).
 
 ![](/images/transfer/disqus.png)
 
 ### Commento
 
-Go to the Commento backend, click on "General - Export" in sequence, export the data file in JSON format, and then use the [conversion tool](#conversion-tool) for conversion.
+Open the Commento admin panel, go to General > Export, and download the JSON file. Convert the file with the [conversion tool](#conversion-tool).
 
 ![](/images/transfer/commento.png)
 
 ### Twikoo
-[Twikoo](https://twikoo.js.org/) can obtain the JSON file through the "Export" section in the administrative panel where it is located, and then convert it using the [conversion tool](#conversion-tool).
+
+Open the Twikoo admin panel and export the JSON file from the Export section. Convert the file with the [conversion tool](#conversion-tool).
 
 ![](/images/transfer/twikoo-control.png)
 
-In addition, for Twikoo tencent cloud deployment, you can travel to [Tencent Cloud Background](https://console.cloud.tencent.com/tcb) export comment JSON format data.
+If your Twikoo instance runs on Tencent CloudBase, you can also export the comment JSON file from the [Tencent Cloud Console](https://console.cloud.tencent.com/tcb).
 
 <img src="/images/transfer/tencent-tcb.png" style="max-width: 480px;">
 
-### Artalk v1 (Old PHP Backend)
+### Artalk v1 (PHP Server)
 
-[Artalk v1](https://github.com/ArtalkJS/ArtalkPHP) is the old backend of Artalk, written in PHP. The new backend has fully transitioned to Golang with a redesigned data table structure. Upgrading to the new version requires using the [conversion tool](#conversion-tool) for conversion.
+[Artalk v1](https://github.com/ArtalkJS/ArtalkPHP) is the legacy PHP server. Artalk v2 uses Go and a redesigned database schema. Convert your v1 data file with the [conversion tool](#conversion-tool) before importing into v2.
 
-Old version data path: `/data/comments.data.json`
+The v1 data file is located at `/data/comments.data.json`.
 
 ## Command Line Import
 
-Execute `artalk import -h` to view the help documentation.
+Run `artalk import -h` to print the command help.
 
 ```bash
 ./artalk import [parameters...] [filename]
 ```
 
-Set import parameters via the `-p` flag on the command line:
+Pass import parameters as JSON with the `-p` flag:
 
 ```bash
 ./artalk import -p '{ "target_site_name": "Site", "target_site_url": "https://xx.com", "json_file": "", "url_resolver": true }' ./artrans.json
 ```
 
-If importing via the web backend, you can fill the JSON in the text box:
+If you import from the Dashboard, enter the same JSON in the payload box:
 
 ```json
 {
@@ -180,38 +178,37 @@ If importing via the web backend, you can fill the JSON in the text box:
 }
 ```
 
-Artalk import parameters:
+Import parameters:
 
-|        Parameter        | Type    | Description                                                                                          |
-| :---------------------: | ------- | ---------------------------------------------------------------------------------------------------- |
-| `target_site_name`      | String  | Name of the import site                                                                              |
-| `target_site_url`       | String  | URL of the import site                                                                               |
-| `url_resolver`          | Boolean | URL resolver, default is off. Re-generates the `page_key` based on the `target_site_url` as the new `page_key` for comments |
-| `url_keep_domain`       | Boolean | Default is off. Whether to keep the original domain part of the URL. If off, removes the domain part of `pageKey`. When `url_resolver` is on, `url_keep_domain` is also enabled |
-| `json_file`             | String  | Path to the JSON data file                                                                           |
-| `json_data`             | String  | Content of the JSON data string                                                                      |
-| `assumeyes`             | Boolean | Execute directly without confirmation `y/n`                                                          |
+| Parameter | Type | Description |
+| :--: | --- | --- |
+| `target_site_name` | String | Name of the target site |
+| `target_site_url` | String | Base URL of the target site |
+| `url_resolver` | Boolean | Off by default. Combines `target_site_url` with each comment's `page_key` to build full URLs |
+| `url_keep_domain` | Boolean | Off by default. Keeps the domain in `pageKey` when enabled, or strips the domain when disabled. Enabled automatically when `url_resolver` is `true` |
+| `json_file` | String | Path to the JSON data file on the server |
+| `json_data` | String | Raw JSON string to import |
+| `assumeyes` | Boolean | Runs the import without asking for `y/n` confirmation |
 
 ## Data Backup
 
-You can find the "Migration" tab in the "[Dashboard](./frontend/sidebar.md#dashboard)" on the front end, and export comment data in Artrans format.
+Open the Migration tab in the [Dashboard](./frontend/sidebar.md#dashboard) to export all comments in Artrans format.
 
 ### Command Line Backup
 
-Export: `artalk export ./artrans`
-
-Import: `artalk import ./artrans`
+- Export comments: `artalk export ./artrans`
+- Import comments: `artalk import ./artrans`
 
 ### Advanced Usage
 
-Execute `artalk export` to directly "standard output", and perform "pipe" or "output redirection" operations, for example:
+Run `artalk export` without a filename to write Artrans JSON to standard output. You can pipe or redirect the output, for example to back up over SSH:
 
 ```bash
 artalk export | gzip -9 | ssh username@remote_ip "cat > ~/backup/artrans.gz"
 ```
 
-## Conclusion
+## Unsupported Systems
 
-We currently support converting data from Typecho, WordPress, Valine, Waline, Disqus, Commento, Twikoo, etc., to Artrans. However, considering the diversity of comment systems, although we have adapted the above types of data, many are still not compatible. If you happen to be using an unsupported comment system, besides waiting for official Artalk support, you can also try to understand the Artrans data format and write your own tools for importing and exporting comment data. If you think your tool is well-written, we would be happy to include it, allowing us to create a tool that can freely switch between different comment systems together.
+Artalk supports migration from Typecho, WordPress, Valine, Waline, Disqus, Commento, and Twikoo.
 
-Visit: [Artransfer Migration Tool Code Repository](https://github.com/ArtalkJS/Artransfer)
+If your comment system is not listed, you can build a converter using the Artrans format above. Submit your converter to the [Artransfer repository](https://github.com/ArtalkJS/Artransfer) to share it with other users.

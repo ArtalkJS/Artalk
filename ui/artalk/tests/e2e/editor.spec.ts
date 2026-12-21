@@ -21,7 +21,7 @@ test('mobile editor keeps drafts, renders emoticons, uploads, and retries a capt
   await page.getByPlaceholder('Email').fill('mobile@example.com')
   const input = page.getByPlaceholder('Leave a comment')
   await input.fill('**Mobile draft** ')
-  await page.locator('[aria-label="Emoji"]').click()
+  await page.locator('[aria-label="Emoticons"]').click()
   await page.locator('.atk-grp .atk-item').click()
   await expect(input).toHaveValue('**Mobile draft** 🙂')
   await page.locator('[aria-label="Preview"]').click()

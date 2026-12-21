@@ -11,7 +11,7 @@ import (
 func NewConfigCommand() *cobra.Command {
 	configCmd := &cobra.Command{
 		Use:   "config",
-		Short: "Output Config Information",
+		Short: "Print resolved configuration as JSON",
 		Run: func(cmd *cobra.Command, args []string) {
 			// Get config filename from cmd flags
 			filename, _ := cmd.Flags().GetString("config")

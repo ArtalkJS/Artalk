@@ -1,8 +1,8 @@
-# Frontend API
+# Client API
 
-Here are some of the main Artalk client APIs for operating the Artalk instance in frontend code.
+This page lists the main Artalk client APIs for controlling an Artalk instance in client code.
 
-For more detailed API information, you can browse the [TypeDoc documentation](https://artalk.js.org/typedoc/).
+For complete API details, read the [TypeDoc documentation](https://artalk.js.org/typedoc/).
 
 ## Install Dependencies
 
@@ -16,7 +16,7 @@ npm install artalk
 
 ## Create Instance `init`
 
-Calling this function creates and returns an instantiated Artalk object for subsequent operations.
+Call `Artalk.init` to create and return an Artalk instance for later operations.
 
 <!-- prettier-ignore-start -->
 
@@ -34,16 +34,16 @@ const artalk = Artalk.init({
 
 <!-- prettier-ignore-end -->
 
-Calling this function will asynchronously send requests to the backend to:
+This function sends asynchronous requests to the Artalk server to:
 
-1. Fetch frontend configuration
-2. Fetch comment list
+1. Fetch client configuration.
+2. Fetch the comment list.
 
-The `mounted` event is triggered after configuration and plugins are loaded.
+Artalk triggers the `mounted` event after it loads the configuration and plugins.
 
-The `list-loaded` event is triggered after the comment list is loaded.
+Artalk triggers the `list-loaded` event after it loads the comment list.
 
-> Note: The frontend UI configuration may be overridden. See: [UI Configuration](../guide/frontend/config.md).
+> Note: The server can override the client UI configuration. See [UI Configuration](../guide/frontend/config.md).
 
 ## Release Resources `destroy`
 
@@ -55,9 +55,9 @@ const artalk = Artalk.init({ ... })
 artalk.destroy()
 ```
 
-Calling this function triggers the `unmounted` event. Releasing resources involves deleting DOM nodes mounted by Artalk and removing Artalk event listeners. After this function completes, the Artalk instance will no longer be usable.
+This function triggers the `unmounted` event. It removes the DOM nodes that Artalk mounted and removes Artalk event listeners. After this function completes, you cannot use the Artalk instance again.
 
-In frameworks like Vue/React, make sure to call this function when the component is destroyed to prevent memory leaks:
+In frameworks such as Vue or React, call this function when the component unmounts to prevent memory leaks:
 
 ```ts
 import { onUnmounted } from 'vue'
@@ -79,17 +79,17 @@ artalk.update({
 })
 ```
 
-Calling this function will trigger the `updated` event.
+This function triggers the `updated` event.
 
-Updating the configuration will not automatically refresh the comment list. You can continue to call the `artalk.reload()` function as needed.
+Updating the configuration does not refresh the comment list automatically. Call `artalk.reload()` if you need to refresh the list.
 
-Note that this function is a member method of an instantiated object, not a global function.
+This function is an instance method, not a global function.
 
-Frontend configuration reference: [Frontend Configuration](../guide/frontend/config.md)
+Client configuration reference: [Client Configuration](../guide/frontend/config.md)
 
 ## Reload `reload`
 
-Reload the Artalk comment list data from the backend.
+Reload the Artalk comment list from the Artalk server.
 
 ```js
 const artalk = Artalk.init({ ... })
@@ -97,11 +97,11 @@ const artalk = Artalk.init({ ... })
 artalk.reload()
 ```
 
-The `list-load` event is triggered before loading the list, and the `list-loaded` event is triggered after the loading is complete.
+Artalk triggers the `list-load` event before it loads the list. It triggers the `list-loaded` event after loading completes.
 
 ## Listen to Events `on`
 
-Add Artalk event listeners.
+Add an Artalk event listener.
 
 ```js
 const artalk = Artalk.init({ ... })
@@ -112,11 +112,11 @@ artalk.on('list-loaded', (comments) => {
 })
 ```
 
-Refer to: [Frontend Event](./event.md).
+See [Client Events](./event.md).
 
 ## Remove Event Listeners `off`
 
-Remove Artalk event listeners.
+Remove an Artalk event listener.
 
 ```js
 const artalk = Artalk.init({ ... })
@@ -131,7 +131,7 @@ artalk.off('list-loaded', handler)
 
 ## Trigger Events `trigger`
 
-Trigger Artalk events.
+Trigger an Artalk event.
 
 ```js
 const artalk = Artalk.init({ ... })
@@ -141,7 +141,7 @@ artalk.trigger('list-loaded', [...])
 
 ## Load Plugins `use`
 
-Load plugins using the `Artalk.use` function. Note that this function is a global function, not a method of an instantiated object. Plugins loaded through this function will be effective for all Artalk instances.
+Load plugins with `Artalk.use`. This function is a global function, not an instance method. Plugins loaded with `Artalk.use` apply to all Artalk instances.
 
 ```js
 import Artalk from 'artalk'
@@ -153,11 +153,11 @@ Artalk.use((ctx) => {
 const artalk = Artalk.init({ ... })
 ```
 
-See: [Plugin Development](./plugin.md)
+See [Plugin Development](./plugin.md).
 
 ## Dark Mode `setDarkMode`
 
-Toggle dark mode, which can be called in conjunction with the blog theme, such as when a user clicks a dark mode toggle button.
+Toggle Dark Mode. You can call this function with your blog theme, for example when a user clicks a Dark Mode toggle button.
 
 ```js
 const artalk = Artalk.init({ ... })
@@ -165,7 +165,7 @@ const artalk = Artalk.init({ ... })
 artalk.setDarkMode(true)
 ```
 
-You can also set the initial dark mode by passing the `darkMode` parameter when calling `Artalk.init`.
+You can also set the initial Dark Mode state by passing the `darkMode` parameter to `Artalk.init`.
 
 ```js
 const artalk = Artalk.init({
@@ -176,7 +176,7 @@ const artalk = Artalk.init({
 
 ## View Count Widget `loadCountWidget`
 
-See: [Page View Statistics](../guide/frontend/pv.md)
+See [Page Views](../guide/frontend/pv.md).
 
 ## Get Configuration `getConf`
 
@@ -190,7 +190,7 @@ const conf = artalk.getConf()
 
 ## Get Mounted Element `getEl`
 
-Get the DOM element that Artalk is currently mounted to.
+Get the DOM element where Artalk is mounted.
 
 ```js
 const artalk = Artalk.init({ ... })

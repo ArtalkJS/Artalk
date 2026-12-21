@@ -64,7 +64,7 @@ func CaptchaVerify(app *core.App, router fiber.Router) {
 					return common.RespError(c, 500, "captcha generate err: "+err.Error())
 				}
 
-				return common.RespError(c, 403, i18n.T("Wrong captcha"), common.Map{
+				return common.RespError(c, 403, i18n.T("Incorrect CAPTCHA"), common.Map{
 					"img_data": string(img),
 				})
 			}

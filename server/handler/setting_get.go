@@ -30,7 +30,7 @@ func SettingGet(app *core.App, router fiber.Router) {
 	router.Get("/settings", common.AdminGuard(app, func(c *fiber.Ctx) error {
 		dat, err := os.ReadFile(app.Conf().GetCfgFileLoaded())
 		if err != nil {
-			return common.RespError(c, 500, i18n.T("Config file read failed"))
+			return common.RespError(c, 500, i18n.T("Failed to read the configuration file"))
 		}
 
 		// get all environment variables which start with ATK_

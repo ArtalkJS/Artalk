@@ -1,28 +1,28 @@
-# Program Upgrade
+# Upgrades
 
-## Update Changes
+## Release Notes
 
-For significant changes, such as updates that require modifications to existing configurations, refer to the release notes and migration instructions:
+Before upgrading, read the release notes and changelog for configuration changes:
 
 - [v2.10.0 Release Notes and Migration Guide](../releases/v2.10.0.md)
-- [Complete CHANGELOG.md](https://github.com/ArtalkJS/Artalk/blob/master/CHANGELOG.md)
+- [Full CHANGELOG.md](https://github.com/ArtalkJS/Artalk/blob/master/CHANGELOG.md)
 
-## One-Click Upgrade via Command Line
+## Upgrade with the CLI
 
-Execute `./artalk upgrade`
+Stop the Artalk server before running the upgrade command.
 
-This operation will automatically download and upgrade the program from GitHub Release. Ensure to stop Artalk before executing this command.
+Run `./artalk upgrade` to download and install the latest release from GitHub Releases.
 
 ::: tip
-Execute `./artalk upgrade -f` with the `-f` parameter to force an update.
+Run `./artalk upgrade -f` to force an upgrade.
 :::
 
-## Docker Upgrade
+## Upgrade with Docker
 
-Refer to: [Docker · Upgrade](./docker.md#升级)
+Follow [Docker Upgrade](./docker.md#upgrade).
 
-## Manual Method
+## Manual Upgrade
 
-Go to [GitHub Release](https://github.com/ArtalkJS/Artalk/releases) to manually download the latest build.
-
-Replace the old version files with the new ones.
+1. Download the latest archive from [GitHub Releases](https://github.com/ArtalkJS/Artalk/releases).
+2. Extract the archive and replace the existing `artalk` binary.
+3. Restart the Artalk server.

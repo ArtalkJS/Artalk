@@ -1,32 +1,32 @@
-# Daemon Process
+# Daemon
 
 ## Systemd
 
 Prerequisites:
 
-- The Artalk binary file, which can be downloaded from [GitHub Release](https://github.com/ArtalkJS/Artalk/releases)
+- The Artalk binary from [GitHub Releases](https://github.com/ArtalkJS/Artalk/releases)
 - `systemctl --version` 232 or later
-- `sudo` administrator privileges
+- `sudo` access on the server
 
-Move Artalk to `$PATH`, for example:
+1. Move the `artalk` binary into `PATH`:
 
 ```bash
 sudo mv artalk /usr/bin/
 ```
 
-Test if it works:
+2. Make sure that the binary runs:
 
 ```bash
 artalk version
 ```
 
-Create a user group named `artalk`:
+3. Create a system group named `artalk`:
 
 ```bash
 sudo groupadd --system artalk
 ```
 
-Create a user named `artalk` with a writable home directory:
+4. Create a system user named `artalk` with a writable home directory:
 
 ```bash
 sudo useradd --system \
@@ -38,9 +38,9 @@ sudo useradd --system \
     artalk
 ```
 
-If you have the Artalk configuration file, ensure that the newly created `artalk` user has read permissions.
+If you already have an Artalk configuration file, make sure that the `artalk` user has read permission for it.
 
-Create the service file:
+5. Create the systemd unit file at `/etc/systemd/system/artalk.service`:
 
 ```bash
 sudo vim /etc/systemd/system/artalk.service
@@ -71,62 +71,62 @@ AmbientCapabilities=CAP_NET_ADMIN CAP_NET_BIND_SERVICE
 WantedBy=multi-user.target
 ```
 
-Carefully check `ExecStart` and `ExecReload`. Ensure that the binary file location and program startup parameters are correct.
+Make sure that `ExecStart` and `ExecReload` match your binary path and flags. Use `-c` to set the configuration file path and `-w` to set the working directory.
 
-For example, change the path of the `-c` parameter to specify the configuration file and the `-w` parameter to change the working directory.
+Relative paths in the configuration file resolve from the working directory. For example, with `-w /var/lib/artalk`, `./data/` maps to `/var/lib/artalk/data/`. Make sure that the `artalk` user can read and write files in that directory.
 
-Note that all relative paths in the configuration file are based on the working directory. For example, the `./data/` folder in the configuration file, if the startup parameter is `-w /var/lib/artalk`, will read from the `/var/lib/artalk/data/` directory. Ensure the files in this directory are readable and writable by the created `artalk` account.
-
-After saving the service file, you can set the service to start automatically:
+6. Reload systemd and enable the service on boot:
 
 ```bash
 sudo systemctl daemon-reload
 sudo systemctl enable --now artalk
 ```
 
-Verify that the service is running correctly:
+7. Make sure that the service is active:
 
 ```bash
 systemctl status artalk
 ```
 
-Some common commands:
+Common systemd commands:
 
 - Start the service: `systemctl start artalk`
 - Stop the service: `systemctl stop artalk`
-- Check the status: `systemctl status artalk`
+- Show service status: `systemctl status artalk`
 - View logs: `journalctl -u artalk --no-pager | less +G`
 
 ## Tmux
 
-tmux will create a persistent command-line session that remains in the background after SSH or tty disconnection.
+`tmux` runs Artalk in a persistent terminal session that stays active after you close SSH.
 
-Note: tmux sessions will be cleared after the server shuts down or restarts, and you will need to manually rerun the program.
+If the server reboots, `tmux` sessions stop and you must start Artalk again manually.
 
-1. Create a session `tmux new -s artalk`
-2. Run the program `./artalk server`
-
-Reconnect to the session: `tmux attach -t artalk`
-
-View all sessions: `tmux ls`
+1. Create a session: `tmux new -s artalk`
+2. Start the server: `./artalk server`
+3. Reattach to the session: `tmux attach -t artalk`
+4. List active sessions: `tmux ls`
 
 ## Supervisor
 
-Taking Baota Panel as an example: Open the "Software Store," search for and install the "Supervisor Manager":
+This example uses BT Panel:
+
+1. Open the Software Store in BT Panel, search for Supervisor Manager, and install it:
 
 ![](/images/baota-supervisor/0.png)
 
-After installation, open the plugin and click "Add Daemon":
+2. Open Supervisor Manager and click Add Daemon:
 
 ![](/images/baota-supervisor/1.png)
 
-> - Startup User: `root` or others
-> - Working Directory: Click the icon on the right and select the Artalk directory
-> - Startup Command: `./artalk server`
+3. Fill in these fields:
+
+- Startup User: `root` or another user with file permissions
+- Working Directory: your Artalk directory
+- Startup Command: `./artalk server`
 
 ## Docker
 
-Update the Docker container's [Restart Policy](https://docs.docker.com/config/containers/start-containers-automatically/#use-a-restart-policy) to achieve the effect of process daemonization.
+Set the Docker [restart policy](https://docs.docker.com/config/containers/start-containers-automatically/#use-a-restart-policy) so that the container restarts automatically:
 
 ```bash
 docker update --restart=unless-stopped artalk
@@ -134,7 +134,7 @@ docker update --restart=unless-stopped artalk
 
 ## Docker Compose
 
-Add the `restart: unless-stopped` policy to the service in the `docker-compose.yml` file:
+Add `restart: unless-stopped` to the `artalk` service in `docker-compose.yml`:
 
 ```diff
 version: '3'

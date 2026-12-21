@@ -26,7 +26,7 @@ func CheckSiteExist(app *core.App, c *fiber.Ctx, siteName string) (entity.SiteDT
 	if findSite.IsEmpty() {
 		return entity.SiteDTO{}, false, RespError(c,
 			404,
-			i18n.T("Site `{{name}}` not found. Please create it in control center.", map[string]interface{}{"name": siteName}),
+			i18n.T("Site `{{name}}` was not found. Create it in the Dashboard.", map[string]interface{}{"name": siteName}),
 			Map{
 				"err_no_site": true,
 			},

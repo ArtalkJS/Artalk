@@ -92,10 +92,10 @@ func CommentCreate(app *core.App, router fiber.Router) {
 				return common.RespError(c, 404, i18n.T("{{name}} not found", Map{"name": i18n.T("Parent comment")}))
 			}
 			if parentComment.PageKey != p.PageKey {
-				return common.RespError(c, 400, "Inconsistent with the page_key of the parent comment")
+				return common.RespError(c, 400, "Parent comment belongs to a different page")
 			}
 			if parentComment.SiteName != site.Name && app.Dao().FindSite(parentComment.SiteName).ID != site.ID {
-				return common.RespError(c, 400, "Inconsistent with the site_name of the parent comment")
+				return common.RespError(c, 400, "Parent comment belongs to a different site")
 			}
 			if !parentComment.IsAllowReply() {
 				return common.RespError(c, 400, i18n.T("Cannot reply to this comment"))
@@ -231,7 +231,7 @@ func isAllowComment(app *core.App, c *fiber.Ctx, name string, email string, page
 	user, err := common.GetUserByReq(app, c)
 	if !errors.Is(err, common.ErrTokenNotProvided) && user.IsEmpty() {
 		// need_auth_login is a hook for frontend to show login modal (new Auth api)
-		return false, common.RespError(c, 401, i18n.T("Login required"), Map{"need_auth_login": true})
+		return false, common.RespError(c, 401, i18n.T("Sign-in is required"), Map{"need_auth_login": true})
 	}
 
 	return true, nil

@@ -46,7 +46,7 @@ export default class SubmitAddPreset {
       currentConf.site !== conf.site ||
       currentConf.pageKey !== conf.pageKey
     ) {
-      throw new Error('Your account or page changed. Please submit the comment again.')
+      throw new Error('Your account or page changed. Submit the comment again.')
     }
     return params
   }

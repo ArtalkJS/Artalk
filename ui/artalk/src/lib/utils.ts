@@ -9,11 +9,15 @@ export function getHeight(el: HTMLElement): number {
   return num || 0 // NaN -> 0
 }
 
+const HTML_ESCAPE_MAP: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+}
+
 export function htmlEncode(str: string) {
-  const temp = document.createElement('div')
-  temp.innerText = str
-  const output = temp.innerHTML
-  return output
+  return String(str ?? '').replace(/[&<>"]/g, (ch) => HTML_ESCAPE_MAP[ch])
 }
 
 export function htmlDecode(str: string) {

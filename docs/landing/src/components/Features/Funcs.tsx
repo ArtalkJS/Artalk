@@ -90,7 +90,7 @@ export const FuncsFeature: React.FC = () => {
     },
     {
       name: t('func_database'),
-      items: ['SQLite', 'MySQL', 'PostgreSQL', 'SQL Server'],
+      items: ['SQLite', 'MySQL', 'PostgreSQL'],
       link: 'https://artalk.js.org/guide/backend/config.html',
     },
     {

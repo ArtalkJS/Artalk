@@ -74,6 +74,12 @@ cd Artalk
 - **GitHub 上的自动化 CI**：
   GitHub 上的自动化 CI 流水线位于 `.github/workflows` 目录中，负责构建前端、后端和 Docker 镜像，发布 Docker 镜像到 Docker Hub，处理 npm 包发布，并创建 GitHub Releases，同时测试前端和后端。
 
+### Fedora RPM 发布
+
+发布工作流会将发布版本号发送至 `@artalk/artalk` COPR 项目并等待构建结果。COPR 使用 `dist/fedora` 分支上的脚本以及对应的 `artalk_ui.tar.gz` Release 产物。请在 GitHub Actions secrets 中将 `COPR_BUILD_WEBHOOK_URL` 设置为该项目的 Custom webhook 基础 URL。
+
+若需为已有版本构建 RPM，请使用该版本号运行 **Build and Publish** 工作流，勾选 `rpm` 并关闭 **Dry run**。这会保留现有的 Release 标签，并跳过 npm 与 Docker 发布；开启 Dry run 时不会请求 COPR。如果请求超时，请在重试前先检查 COPR 的构建历史。
+
 以下部分提供了更详细的开发工作流程信息。
 
 ## 项目结构
@@ -132,20 +138,6 @@ Artalk 是一个 monorepo 项目，这意味着所有源代码都在一个仓库
 构建的二进制文件将位于 `./bin` 目录中。
 
 ## 前端开发（UI）
-
-### 前端状态
-
-登录信息按服务端地址保存。旧昵称、邮箱和网址继续读取；旧 token 没有服务端归属，需要重新登录。匿名凭证沿用原存储键。发起请求时通过 `ctx.getApi()` 获取客户端，使用当前服务端和用户。
-
-在最终配置加载后初始化插件。初始化失败后重试，不应重复注册插件或触发生命周期事件。语言设置由整个页面共用。
-
-在 `unmounted` 中清理监听器、定时器和待完成任务。其他插件抛错时仍须继续清理；实例销毁后，不应再更新页面或完成登录。
-
-列表加载和请求取消集中在 `ui/artalk/src/services/comments.ts`，复用现有 API。异步返回后检查结果是否仍然有效，并保留 v2 请求字段和插件事件。
-
-草稿按服务端、站点和页面保存，旧草稿在首次使用时迁入。更新配置须保留草稿及回复、编辑目标；导航时清除旧目标，但不删除已保存的草稿。登录重试不应重复提交。
-
-Markdown 解析器按实例管理。插件在 `mounted` 后通过 `ctx.getMarked()` 添加扩展；配置更新须保留解析器和插件扩展，评论、引用和预览共用同一解析器。运行 `pnpm -F artalk test --run` 验证这些行为。
 
 ### 运行前端
 

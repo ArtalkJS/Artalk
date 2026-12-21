@@ -14,17 +14,17 @@
   "devDependencies": {
     "@types/crypto-js": "^4.2.2",
     "@types/node": "25.9.5",
-    "@vitejs/plugin-vue": "^6.0.8",
+    "@vitejs/plugin-vue": "^6.1.1",
     "artalk": "workspace:^",
     "crypto-js": "^4.2.0",
     "pinia": "^3.0.4",
     "typescript": "^6.0.3",
-    "unplugin-auto-import": "^21.0.0",
+    "unplugin-auto-import": "^21.1.0",
     "unplugin-vue-components": "^32.1.0",
-    "vue": "^3.5.40",
-    "vue-i18n": "^11.4.7",
-    "vue-router": "^5.2.0",
-    "vue-tsc": "^3.3.7",
-    "yaml": "^2.9.0"
+    "vue": "^3.5.47",
+    "vue-i18n": "^11.5.0",
+    "vue-router": "^5.7.1",
+    "vue-tsc": "^3.4.1",
+    "yaml": "^2.9.1"
   }
 }

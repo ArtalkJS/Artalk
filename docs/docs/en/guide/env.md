@@ -238,7 +238,7 @@ ATK_TRUSTED_DOMAINS_0="https://a.com"
 | **ATK_DB_PREPARE_STMT** | `true` | Prepared Statement | db.prepare_stmt (Database > Prepared Statement) |
 | **ATK_DB_SSL** | `false` | Enable SSL mode | db.ssl (Database > Enable SSL mode) |
 | **ATK_DB_TABLE_PREFIX** | `""` | Table prefix (e.g. "atk_") | db.table_prefix (Database > Table prefix) |
-| **ATK_DB_TYPE** | `"sqlite"` | Database type (可选：`["sqlite", "mysql", "pgsql", "mssql"]`) | db.type (Database > Database type) |
+| **ATK_DB_TYPE** | `"sqlite"` | Database type (可选：`["sqlite", "mysql", "pgsql"]`) | db.type (Database > Database type) |
 | **ATK_DB_USER** | `"root"` | Database user | db.user (Database > Database user) |
 
 

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { comment, deferred, list, response, setup } from './lib/api'
+import type { HandlerMap, HandlerResponseVote, HttpResponse } from '@/api/v2'
 import { GotoFocus } from '@/plugins/list/goto-focus'
 import { Unread } from '@/plugins/list/unread'
 import { PageVoteWidget } from '@/plugins/page-vote'
@@ -71,27 +72,40 @@ it('does not remove notifications from a new account after an old read completes
   expect(ctx.getData().getNotifies()).toEqual([notify])
 })
 
-it('refetches votes for a new site with the same page ID and ignores old counts', async () => {
-  const { ctx, api } = initialize()
-  document.body.innerHTML = '<span class="artalk-page-vote-up-count"></span>'
-  const old = deferred<Awaited<ReturnType<typeof api.votes.getVote>>>()
-  vi.mocked(api.votes.getVote).mockReturnValueOnce(old.promise)
-  PageVoteWidget(ctx)
-  ctx.updateConf({ pageVote: true })
-  ctx.trigger('mounted')
-  ctx.trigger('list-fetched', { params: {}, data: list() })
-  ctx.updateConf({ site: 'Another site' })
-  vi.mocked(api.votes.getVote).mockResolvedValue(
-    response({ up: 3, down: 0, is_up: false, is_down: false }),
-  )
-  ctx.trigger('list-fetched', { params: {}, data: list() })
-  await Promise.resolve()
-  expect(api.votes.getVote).toHaveBeenCalledTimes(2)
-  old.resolve(response({ up: 99, down: 0, is_up: true, is_down: false }))
-  await old.promise
-  await Promise.resolve()
-  expect(document.querySelector<HTMLElement>('.artalk-page-vote-up-count')!.innerText).toBe('3')
-})
+it.each(['server', 'site', 'pageKey'] as const)(
+  'refetches page votes when %s changes with the same page ID and ignores stale responses',
+  async (field) => {
+    const { ctx, api } = initialize()
+    document.body.innerHTML =
+      '<button class="artalk-page-vote-up"></button><span class="artalk-page-vote-up-count"></span>'
+    const oldGet = deferred<HttpResponse<HandlerResponseVote, HandlerMap>>()
+    const oldCreate = deferred<HttpResponse<HandlerResponseVote, HandlerMap>>()
+    vi.mocked(api.votes.getVote).mockReturnValueOnce(oldGet.promise)
+    vi.mocked(api.votes.createVote).mockReturnValueOnce(oldCreate.promise)
+    PageVoteWidget(ctx)
+    ctx.updateConf({ pageVote: true })
+    ctx.trigger('mounted')
+    const initial = list()
+    ctx.getData().updatePage(initial.page)
+    ctx.trigger('list-fetched', { params: {}, data: initial })
+    document.querySelector<HTMLElement>('.artalk-page-vote-up')!.click()
+    expect(api.votes.createVote).toHaveBeenCalledTimes(1)
+    ctx.updateConf({
+      [field]: field === 'server' ? 'https://other.example' : 'another-destination',
+    })
+    vi.mocked(api.votes.getVote).mockResolvedValue(
+      response({ up: 3, down: 0, is_up: false, is_down: false }),
+    )
+    ctx.trigger('list-fetched', { params: {}, data: list() })
+    await Promise.resolve()
+    expect(api.votes.getVote).toHaveBeenCalledTimes(2)
+    oldGet.resolve(response({ up: 99, down: 0, is_up: true, is_down: false }))
+    oldCreate.resolve(response({ up: 88, down: 0, is_up: true, is_down: false }))
+    await Promise.all([oldGet.promise, oldCreate.promise])
+    await Promise.resolve()
+    expect(document.querySelector<HTMLElement>('.artalk-page-vote-up-count')!.innerText).toBe('3')
+  },
+)
 
 it('does not launch a challenge from an aborted request after its response arrived', async () => {
   const { ctx } = initialize()

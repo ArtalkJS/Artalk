@@ -39,8 +39,6 @@ func NewDB(conf config.DBConf) (*gorm.DB, error) {
 		return OpenMySql(dsn, gormConfig, &conf)
 	case config.TypePostgreSQL:
 		return OpenPostgreSQL(dsn, gormConfig)
-	case config.TypeMSSQL:
-		return OpenSqlServer(dsn, gormConfig)
 	}
 
 	return nil, fmt.Errorf("unsupported database type %s", conf.Type)

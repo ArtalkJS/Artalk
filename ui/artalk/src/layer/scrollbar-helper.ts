@@ -7,8 +7,6 @@ let originalPadding = ''
 export function getScrollbarHelper() {
   const owner = {}
   return {
-    // Kept for callers of the old helper. Styles are captured on the first lock.
-    init() {},
     unlock() {
       if (!owners.delete(owner) || owners.size) return
       document.body.style.overflow = originalOverflow

@@ -1,19 +1,22 @@
 .atk-editor-plug-emoticons {
   height: 100%;
   width: 100%;
+  display: flex;
+  flex-direction: column;
 
   & > .atk-grp-wrap {
     @extend .atk-slim-scrollbar;
     overflow-y: scroll;
     overflow-x: hidden;
-    height: 100%; // calc(100% - 30px);
+    flex: 1 1 auto;
+    min-height: 0; // let the emoji grid shrink and scroll so a taller switcher never clips it
     width: 100%;
 
     & > .atk-grp {
       display: flex;
       flex-wrap: wrap;
       flex-direction: row;
-      padding: 5px 10px 35px 10px;
+      padding: 5px 10px 10px 10px;
 
       &[data-type='image'] > .atk-item {
         height: 63px;
@@ -45,23 +48,22 @@
   }
 
   & > .atk-grp-switcher {
-    position: absolute;
-    bottom: 0;
-    left: 0;
+    flex: 0 0 auto;
     width: 100%;
     background: var(--at-color-bg-transl);
-    height: 30px;
     border-top: 1px solid var(--at-color-border);
     border-bottom: 1px solid var(--at-color-border);
+    display: flex;
+    flex-wrap: wrap; // wrap category tabs onto the next line when the panel is narrow (#989)
 
     & > span {
       user-select: none;
       padding: 0 10px;
       line-height: 30px;
-      float: left;
       display: block;
       cursor: pointer;
       font-size: $font-size;
+      white-space: nowrap;
 
       &:hover,
       &.active {

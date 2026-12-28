@@ -116,6 +116,8 @@ ATK_TRUSTED_DOMAINS_0="https://a.com"
 | **ATK_ADMIN_NOTIFY_TELEGRAM_RECEIVERS** | `[7777777]` | Receivers | admin_notify.telegram.receivers (Push Notifications > Telegram > Receivers) |
 | **ATK_ADMIN_NOTIFY_WEBHOOK_ENABLED** | `false` | Enabled | admin_notify.webhook.enabled (Push Notifications > WebHook > Enabled) |
 | **ATK_ADMIN_NOTIFY_WEBHOOK_URL** | `""` | Url | admin_notify.webhook.url (Push Notifications > WebHook > Url) |
+| **ATK_ADMIN_NOTIFY_WXPUSHER_ENABLED** | `false` | Enabled | admin_notify.wxpusher.enabled (Push Notifications > WxPusher > Enabled) |
+| **ATK_ADMIN_NOTIFY_WXPUSHER_SPT** | `""` | SPT (Simple Push Token) | admin_notify.wxpusher.spt (Push Notifications > WxPusher > SPT) |
 
 
 ## Social Sign-In

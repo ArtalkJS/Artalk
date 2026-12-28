@@ -271,6 +271,11 @@ admin_notify:
   bark:
     enabled: false
     server: http://day.app/xxxxxxx/
+  # WxPusher
+  wxpusher:
+    enabled: false
+    # SPT (極簡推送權杖)
+    spt: ""
   # 飛書
   lark:
     enabled: false

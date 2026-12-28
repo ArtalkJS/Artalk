@@ -263,6 +263,11 @@ admin_notify:
   bark:
     enabled: false
     server: http://day.app/xxxxxxx/
+  # WxPusher
+  wxpusher:
+    enabled: false
+    # SPT
+    spt: ""
   # Lark
   lark:
     enabled: false

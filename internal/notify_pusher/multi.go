@@ -47,6 +47,13 @@ func (pusher *NotifyPusher) multiPush(comment *entity.Comment, pComment *entity.
 	if pusher.conf.WebHook.Enabled {
 		pusher.sendWebhook(subject, body, comment, pComment)
 	}
+
+	// WxPusher only needs the moderation state, never the rendered comment.
+	if cfg := pusher.conf.WxPusher; cfg.Enabled {
+		if err := sender.SendWxPusher(pusher.ctx, cfg.SPT, comment.IsPending); err != nil {
+			log.Error("[WxPusher] ", err)
+		}
+	}
 }
 
 func (pusher *NotifyPusher) getAdminNotifySubjectBody(comment *entity.Comment, toUserID uint) (string, string) {

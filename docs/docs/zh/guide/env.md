@@ -117,6 +117,8 @@ ATK_TRUSTED_DOMAINS_0="https://a.com"
 | **ATK_ADMIN_NOTIFY_TELEGRAM_RECEIVERS** | `[7777777]` | Receivers | admin_notify.telegram.receivers (多元推送 > Telegram > Receivers) |
 | **ATK_ADMIN_NOTIFY_WEBHOOK_ENABLED** | `false` | 启用 | admin_notify.webhook.enabled (多元推送 > WebHook > Enabled) |
 | **ATK_ADMIN_NOTIFY_WEBHOOK_URL** | `""` | Url | admin_notify.webhook.url (多元推送 > WebHook > Url) |
+| **ATK_ADMIN_NOTIFY_WXPUSHER_ENABLED** | `false` | 启用 | admin_notify.wxpusher.enabled (多元推送 > WxPusher > Enabled) |
+| **ATK_ADMIN_NOTIFY_WXPUSHER_SPT** | `""` | SPT (极简推送令牌) | admin_notify.wxpusher.spt (多元推送 > WxPusher > SPT) |
 
 
 ## 社交登录

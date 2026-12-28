@@ -317,6 +317,7 @@ type AdminNotifyConf struct {
 	Lark          NotifyLarkConf     `koanf:"lark" json:"lark"`                     // 飞书
 	DingTalk      NotifyDingTalkConf `koanf:"ding_talk" json:"ding_talk"`           // 钉钉
 	Bark          NotifyBarkConf     `koanf:"bark" json:"bark"`                     // bark
+	WxPusher      NotifyWxPusherConf `koanf:"wxpusher" json:"wxpusher"`             // WxPusher
 	Slack         NotifySlackConf    `koanf:"slack" json:"slack"`                   // slack
 	LINE          NotifyLINEConf     `koanf:"line" json:"line"`                     // LINE
 	WebHook       NotifyWebHookConf  `koanf:"webhook" json:"webhook"`               // WebHook
@@ -351,6 +352,11 @@ type NotifyLarkConf struct {
 type NotifyBarkConf struct {
 	Enabled bool   `koanf:"enabled" json:"enabled"`
 	Server  string `koanf:"server" json:"server"`
+}
+
+type NotifyWxPusherConf struct {
+	Enabled bool   `koanf:"enabled" json:"enabled"`
+	SPT     string `koanf:"spt" json:"spt"`
 }
 
 type NotifySlackConf struct {

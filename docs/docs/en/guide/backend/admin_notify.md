@@ -1,6 +1,6 @@
 # Push Notifications
 
-Artalk can send admin notifications through multiple channels at the same time. Supported platforms are Telegram, Lark, DingTalk, Bark, Slack, LINE, and WebHook.
+Artalk can send admin notifications through multiple channels at the same time. Supported platforms are Telegram, Lark, DingTalk, Bark, WxPusher, Slack, LINE, and WebHook.
 
 You can edit this configuration in [Dashboard Settings](../frontend/sidebar.md#settings), in the [configuration file](./config.md#push-notifications-admin_notify), or with [environment variables](../env.md#push-notifications).
 
@@ -40,6 +40,10 @@ admin_notify:
   bark:
     enabled: false
     server: http://day.app/xxxxxxx/
+  # WxPusher
+  wxpusher:
+    enabled: false
+    spt: ''
   # Slack
   slack:
     enabled: false
@@ -177,6 +181,12 @@ admin_notify:
 Install Bark from the App Store and copy your personal push URL into `server`:
 
 <img src="/images/notify/bark.png" width="700px">
+
+## WxPusher
+
+To receive comment alerts on one administrator's account, obtain a Simple Push Token (SPT) in WxPusher. Set `ATK_ADMIN_NOTIFY_WXPUSHER_SPT` to the token and `ATK_ADMIN_NOTIFY_WXPUSHER_ENABLED` to `true`. Keep the SPT private. Anyone with this token can send notifications to the account.
+
+This channel sends a fixed alert for a new comment or a comment awaiting review. Open the Artalk dashboard for details. The usual `notify_pending` and `noise_mode` rules apply. The alert excludes the rendered subject and body, commenter details and page URL.
 
 ## Slack
 

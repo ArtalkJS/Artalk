@@ -2,7 +2,7 @@
 
 Artalk 支持通过多元推送功能以多种方式发送管理员通知。
 
-支持 **Telegram**、**飞书**、**钉钉**、**Bark**、**Slack**、**LINE**，并且多种方式可以同时启用。
+支持 **Telegram**、**飞书**、**钉钉**、**Bark**、**WxPusher**、**Slack**、**LINE**，并且多种方式可以同时启用。
 
 你可以在 [控制中心](../frontend/sidebar.md#设置) 的设置界面修改此配置，也可以通过 [配置文件](./config.md#多元推送-admin-notify) 或 [环境变量](../env.md#多元推送) 进行配置。
 
@@ -42,6 +42,10 @@ admin_notify:
   bark:
     enabled: false
     server: http://day.app/xxxxxxx/
+  # WxPusher
+  wxpusher:
+    enabled: false
+    spt: ''
   # Slack
   slack:
     enabled: false
@@ -181,6 +185,12 @@ admin_notify:
 你可以在 App Store 搜索下载，并获得需要填入 Artalk 的 `server` 配置项：
 
 <img src="/images/notify/bark.png" width="700px">
+
+## WxPusher
+
+在 WxPusher 中获取管理员账号的极简推送令牌（SPT）。将环境变量 `ATK_ADMIN_NOTIFY_WXPUSHER_SPT` 设为该令牌，并将 `ATK_ADMIN_NOTIFY_WXPUSHER_ENABLED` 设为 `true`。请妥善保管 SPT，持有该令牌的人可以向这个账号发送消息。
+
+该渠道仅发送新评论或待审核评论的固定提醒，详情请在 Artalk 控制中心查看。提醒遵循 `notify_pending` 和 `noise_mode` 设置，不发送模板渲染的标题、正文、评论者信息或页面链接。
 
 ## Slack
 

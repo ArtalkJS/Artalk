@@ -19,6 +19,7 @@
 | `comment-updated`   | After comment update             |
 | `comment-deleted`   | After comment deletion           |
 | `comment-rendered`  | After comment node renders       |
+| `reply-click`       | When reply button is clicked     |
 | `notifies-updated`  | When unread messages change      |
 | `list-goto`         | During comment jump              |
 | `page-loaded`       | After page data updates          |

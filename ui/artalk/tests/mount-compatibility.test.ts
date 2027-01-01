@@ -96,6 +96,8 @@ describe('existing API and plugin compatibility', () => {
     const artalk = await initialize(api)
     const submitted = vi.fn()
     artalk.on('editor-submitted', submitted)
+    const replied = vi.fn()
+    artalk.on('reply-click', replied)
     const editor = artalk.ctx.inject('editor')
     editor.setContent('Hello')
     editor.submit()
@@ -115,6 +117,7 @@ describe('existing API and plugin compatibility', () => {
     artalk.update({ preview: false })
     const first = artalk.ctx.getCommentNodes()[0]
     artalk.ctx.replyComment(first.getData(), first.getEl())
+    expect(replied).toHaveBeenCalledWith(first.getData())
     editor.setContent('Reply')
     editor.submit()
     await vi.waitFor(() => expect(artalk.ctx.getComments()).toHaveLength(2))

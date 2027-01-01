@@ -41,6 +41,7 @@ export interface EventPayloadMap {
   'comment-updated': CommentData // 评论更新后
   'comment-deleted': CommentData // 评论删除后
   'comment-rendered': CommentNode // 评论节点渲染后
+  'reply-click': CommentData // 点击回复按钮时
   'notifies-updated': NotifyData[] // 消息列表变更时
   'list-goto': number // 评论跳转时
   'page-loaded': PageData // 页面数据更新后

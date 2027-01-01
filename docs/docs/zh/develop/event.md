@@ -19,6 +19,7 @@
 | `comment-updated`   | 评论更新后           |
 | `comment-deleted`   | 评论删除后           |
 | `comment-rendered`  | 评论节点渲染后       |
+| `reply-click`       | 点击回复按钮时       |
 | `notifies-updated`  | 未读消息变更时       |
 | `list-goto`         | 评论跳转时           |
 | `page-loaded`       | 页面数据更新后       |

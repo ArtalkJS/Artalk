@@ -212,6 +212,7 @@ class Context implements IContext {
   //  Editor
   // -------------------------------------------------------------------
   replyComment(commentData: CommentData, $comment: HTMLElement): void {
+    this.trigger('reply-click', commentData)
     this.inject('editor').setReplyComment(commentData, $comment)
   }
 

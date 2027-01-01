@@ -30,8 +30,8 @@
   "devDependencies": {
     "@artalk/plugin-kit": "workspace:^",
     "artalk": "workspace:^",
-    "katex": "^0.18.10",
-    "marked": "^18.4.1"
+    "katex": "^0.19.2",
+    "marked": "^18.4.4"
   },
   "peerDependencies": {
     "artalk": ">=2.8.6 <3.0.0",

@@ -22,8 +22,8 @@ require (
 	github.com/gofiber/swagger v1.1.1
 	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/iancoleman/strcase v0.3.0
-	github.com/ipipdotnet/ipdb-go v1.3.4-0.20241009061153-a6a2f5d964c9
-	github.com/jedib0t/go-pretty/v6 v6.9.6
+	github.com/ipipdotnet/ipdb-go v1.5.0
+	github.com/jedib0t/go-pretty/v6 v6.10.0
 	github.com/jeremywohl/flatten v1.0.1
 	github.com/knadh/koanf v1.5.0
 	github.com/libtnb/sqlite v1.3.0
@@ -40,11 +40,11 @@ require (
 	github.com/steambap/captcha v1.4.1
 	github.com/stretchr/testify v1.12.1
 	github.com/swaggo/swag v1.16.6
-	github.com/tidwall/gjson v1.21.3
+	github.com/tidwall/gjson v1.22.1
 	github.com/vmihailenco/msgpack v4.0.4+incompatible
-	github.com/yuin/goldmark v1.8.7
+	github.com/yuin/goldmark v1.8.8
 	go.uber.org/zap v1.28.0
-	golang.org/x/crypto v0.61.0
+	golang.org/x/crypto v0.62.0
 	golang.org/x/exp v0.0.0-20261211212107-2c960c75c82f
 	golang.org/x/net v0.65.0
 	golang.org/x/sync v0.25.0
@@ -130,8 +130,8 @@ require (
 	github.com/swaggo/files/v2 v2.0.2 // indirect
 	github.com/tcnksm/go-gitconfig v0.1.2 // indirect
 	github.com/technoweenie/multipartstreamer v1.0.1 // indirect
-	github.com/tidwall/match v1.2.0 // indirect
-	github.com/tidwall/pretty v1.3.1 // indirect
+	github.com/tidwall/match v1.2.2 // indirect
+	github.com/tidwall/pretty v1.3.2 // indirect
 	github.com/ulikunitz/xz v0.5.16 // indirect
 	github.com/utahta/go-linenotify v0.5.0 // indirect
 	github.com/valyala/bytebufferpool v1.0.0 // indirect

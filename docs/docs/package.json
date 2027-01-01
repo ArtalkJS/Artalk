@@ -17,11 +17,11 @@
   "devDependencies": {
     "@artalk/plugin-katex": "workspace:^",
     "@artalk/plugin-lightbox": "workspace:^",
-    "@nolebase/vitepress-plugin-git-changelog": "2.18.2",
+    "@nolebase/vitepress-plugin-git-changelog": "2.21.1",
     "artalk": "workspace:^",
-    "katex": "^0.18.10",
-    "lightgallery": "^2.9.0",
+    "katex": "^0.19.2",
+    "lightgallery": "^3.0.0",
     "vitepress": "1.6.4",
-    "vue": "^3.5.47"
+    "vue": "^3.5.48"
   }
 }

@@ -176,11 +176,11 @@
     "lint": "eslint ."
   },
   "devDependencies": {
-    "dompurify": "^3.5.1",
+    "dompurify": "^3.5.2",
     "hanabi": "^0.4.0"
   },
   "dependencies": {
-    "marked": "^18.4.1"
+    "marked": "^18.4.4"
   },
   "peerDependencies": {
     "marked": "^18.0.7"

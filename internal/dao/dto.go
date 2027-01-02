@@ -191,12 +191,44 @@ func (dao *Dao) BuildUserDTO(u *entity.User) entity.UserDTO {
 }
 
 func (dao *Dao) BuildAdminUserDTO(u *entity.User) entity.AdminUserDTO {
-	userDTO := dao.BuildUserDTO(u)
 	var commentCount int64
 	dao.DB().Model(&entity.Comment{}).Where("user_id = ?", u.ID).Count(&commentCount)
 
+	return dao.buildAdminUserDTO(u, commentCount)
+}
+
+// BuildAdminUserDTOs loads the comment counts of all users in one query
+func (dao *Dao) BuildAdminUserDTOs(users []entity.User) []entity.AdminUserDTO {
+	if len(users) == 0 {
+		return nil
+	}
+
+	var rows []struct {
+		UserID uint
+		Count  int64
+	}
+	dao.DB().Model(&entity.Comment{}).
+		Select("user_id, COUNT(*) AS count").
+		Where("user_id IN ?", lo.Map(users, func(u entity.User, _ int) uint { return u.ID })).
+		Group("user_id").
+		Scan(&rows)
+
+	counts := make(map[uint]int64, len(rows))
+	for _, r := range rows {
+		counts[r.UserID] = r.Count
+	}
+
+	userDTOs := make([]entity.AdminUserDTO, 0, len(users))
+	for i := range users {
+		userDTOs = append(userDTOs, dao.buildAdminUserDTO(&users[i], counts[users[i].ID]))
+	}
+
+	return userDTOs
+}
+
+func (dao *Dao) buildAdminUserDTO(u *entity.User, commentCount int64) entity.AdminUserDTO {
 	return entity.AdminUserDTO{
-		UserDTO:      userDTO,
+		UserDTO:      dao.BuildUserDTO(u),
 		LastIP:       u.LastIP,
 		LastUA:       u.LastUA,
 		IsInConf:     u.IsInConf,

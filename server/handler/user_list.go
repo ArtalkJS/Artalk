@@ -69,13 +69,8 @@ func UserList(app *core.App, router fiber.Router) {
 		var users []entity.User
 		q.Find(&users)
 
-		var userDTOs []entity.AdminUserDTO
-		for _, u := range users {
-			userDTOs = append(userDTOs, app.Dao().BuildAdminUserDTO(&u))
-		}
-
 		return common.RespData(c, ResponseAdminUserList{
-			Users: userDTOs,
+			Users: app.Dao().BuildAdminUserDTOs(users),
 			Total: total,
 		})
 	}))
